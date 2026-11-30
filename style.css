@@ -321,6 +321,45 @@ h2 {
   cursor: pointer;
 }
 
+.landing-house {
+  width: 100%;
+  margin: 1rem auto;
+  text-align: center;
+}
+
+.landing-house-image-wrap {
+  position: relative;
+  width: 12rem;
+  max-width: 90%;
+  margin: 0 auto;
+}
+
+.landing-house-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 4px solid #4986e7;
+}
+
+.landing-house-title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: 90%;
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  transform: translate(-50%, -50%);
+  background: rgb(0 0 0 / 62%);
+  color: #fff;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+.landing-house-button {
+  max-width: 90%;
+}
+
 @keyframes castle-frame-colors {
   0% {
     border-color: #2589e8;
@@ -483,7 +522,8 @@ a.email {
     padding: 0;
   }
 
-  .church-bell-image {
+  .church-bell-image,
+  .landing-house-image-wrap {
     width: 10rem;
   }
 
