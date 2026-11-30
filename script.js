@@ -98,40 +98,75 @@ document.addEventListener("DOMContentLoaded", () => {
       return buffer;
     }
 
-    function addThunder(audioContext, noiseBuffer, startTime, volume) {
-      const crack = audioContext.createBufferSource();
-      const crackFilter = audioContext.createBiquadFilter();
-      const crackEnvelope = audioContext.createGain();
-      crack.buffer = noiseBuffer;
-      crackFilter.type = "bandpass";
-      crackFilter.frequency.setValueAtTime(420, startTime);
-      crackFilter.frequency.exponentialRampToValueAtTime(90, startTime + 1.8);
-      crackFilter.Q.value = 0.7;
-      crackEnvelope.gain.setValueAtTime(0.0001, startTime);
-      crackEnvelope.gain.exponentialRampToValueAtTime(volume * 0.42, startTime + 0.025);
-      crackEnvelope.gain.exponentialRampToValueAtTime(0.0001, startTime + 2.2);
-      crack.connect(crackFilter);
-      crackFilter.connect(crackEnvelope);
-      crackEnvelope.connect(audioContext.destination);
-      crack.start(startTime);
-      crack.stop(startTime + 2.25);
+    function addThunder(audioContext, noiseBuffer, startTime, intensity) {
+      // A sharp broadband snap gives the impression of a very close lightning crack.
+      const snap = audioContext.createBufferSource();
+      const snapFilter = audioContext.createBiquadFilter();
+      const snapEnvelope = audioContext.createGain();
+      snap.buffer = noiseBuffer;
+      snapFilter.type = "highpass";
+      snapFilter.frequency.value = 850;
+      snapEnvelope.gain.setValueAtTime(0.0001, startTime);
+      snapEnvelope.gain.exponentialRampToValueAtTime(0.62 * intensity, startTime + 0.003);
+      snapEnvelope.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.16);
+      snap.connect(snapFilter);
+      snapFilter.connect(snapEnvelope);
+      snapEnvelope.connect(audioContext.destination);
+      snap.start(startTime, Math.random() * 8, 0.18);
 
-      const rumble = audioContext.createOscillator();
-      const rumbleFilter = audioContext.createBiquadFilter();
+      // Short, irregular crackles add the sizzling, branching-bolt texture after the snap.
+      for (let pop = 0; pop < 9; pop += 1) {
+        const popTime = startTime + 0.018 + Math.random() * 0.42;
+        const popDuration = 0.025 + Math.random() * 0.055;
+        const crackle = audioContext.createBufferSource();
+        const crackleFilter = audioContext.createBiquadFilter();
+        const crackleEnvelope = audioContext.createGain();
+        crackle.buffer = noiseBuffer;
+        crackleFilter.type = "bandpass";
+        crackleFilter.frequency.value = 1100 + Math.random() * 2600;
+        crackleFilter.Q.value = 0.8;
+        crackleEnvelope.gain.setValueAtTime(0.0001, popTime);
+        crackleEnvelope.gain.exponentialRampToValueAtTime(
+          intensity * (0.12 + Math.random() * 0.12),
+          popTime + 0.003,
+        );
+        crackleEnvelope.gain.exponentialRampToValueAtTime(0.0001, popTime + popDuration);
+        crackle.connect(crackleFilter);
+        crackleFilter.connect(crackleEnvelope);
+        crackleEnvelope.connect(audioContext.destination);
+        crackle.start(popTime, Math.random() * 8, popDuration);
+      }
+
+      // A broad low-frequency boom follows the crack, then rolls away as thunder.
+      const boom = audioContext.createBufferSource();
+      const boomFilter = audioContext.createBiquadFilter();
+      const boomEnvelope = audioContext.createGain();
+      boom.buffer = noiseBuffer;
+      boomFilter.type = "lowpass";
+      boomFilter.frequency.setValueAtTime(210, startTime + 0.025);
+      boomFilter.frequency.exponentialRampToValueAtTime(55, startTime + 2.9);
+      boomFilter.Q.value = 0.7;
+      boomEnvelope.gain.setValueAtTime(0.0001, startTime + 0.015);
+      boomEnvelope.gain.exponentialRampToValueAtTime(0.48 * intensity, startTime + 0.11);
+      boomEnvelope.gain.exponentialRampToValueAtTime(0.0001, startTime + 3.15);
+      boom.connect(boomFilter);
+      boomFilter.connect(boomEnvelope);
+      boomEnvelope.connect(audioContext.destination);
+      boom.start(startTime + 0.015, Math.random() * 5, 3.2);
+
+      // Sub-bass under the noisy boom adds weight without changing the sea sound.
+      const lowRumble = audioContext.createOscillator();
       const rumbleEnvelope = audioContext.createGain();
-      rumble.type = "sine";
-      rumble.frequency.setValueAtTime(48, startTime + 0.04);
-      rumble.frequency.exponentialRampToValueAtTime(27, startTime + 2.7);
-      rumbleFilter.type = "lowpass";
-      rumbleFilter.frequency.value = 100;
-      rumbleEnvelope.gain.setValueAtTime(0.0001, startTime);
-      rumbleEnvelope.gain.exponentialRampToValueAtTime(volume * 0.34, startTime + 0.12);
-      rumbleEnvelope.gain.exponentialRampToValueAtTime(0.0001, startTime + 2.8);
-      rumble.connect(rumbleFilter);
-      rumbleFilter.connect(rumbleEnvelope);
+      lowRumble.type = "sine";
+      lowRumble.frequency.setValueAtTime(46, startTime + 0.04);
+      lowRumble.frequency.exponentialRampToValueAtTime(29, startTime + 2.7);
+      rumbleEnvelope.gain.setValueAtTime(0.0001, startTime + 0.03);
+      rumbleEnvelope.gain.exponentialRampToValueAtTime(0.16 * intensity, startTime + 0.22);
+      rumbleEnvelope.gain.exponentialRampToValueAtTime(0.0001, startTime + 2.9);
+      lowRumble.connect(rumbleEnvelope);
       rumbleEnvelope.connect(audioContext.destination);
-      rumble.start(startTime);
-      rumble.stop(startTime + 2.85);
+      lowRumble.start(startTime + 0.03);
+      lowRumble.stop(startTime + 2.95);
     }
 
     landingHouseButton.addEventListener("click", async () => {
