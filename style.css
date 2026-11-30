@@ -388,6 +388,17 @@ h2 {
   }
 }
 
+.welcome-message {
+  max-width: 52rem;
+  margin: 0 auto 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: antiquewhite;
+  color: #000;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  line-height: 1.5;
+}
+
 .beach-photos {
   display: flex;
   flex-wrap: wrap;
