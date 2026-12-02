@@ -242,4 +242,64 @@ document.addEventListener("DOMContentLoaded", () => {
       bellButton.disabled = false;
     }, 5 * 1800 + 4200);
   });
+
+  // The Pentracentum carousel shares the places slideshow styling and controls.
+  const pentracentumCarousel = document.querySelector(".pentracentum-carousel");
+  if (pentracentumCarousel) {
+    const slides = Array.from(pentracentumCarousel.querySelectorAll(".places-slide"));
+    const previousButton = pentracentumCarousel.querySelector("[data-slide-previous]");
+    const nextButton = pentracentumCarousel.querySelector("[data-slide-next]");
+    const toggleButton = pentracentumCarousel.querySelector("[data-slide-toggle]");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let currentSlide = 0;
+    let isPaused = prefersReducedMotion;
+    let autoplayTimer;
+
+    function updateSlide() {
+      slides.forEach((slide, index) => {
+        const position = (index - currentSlide + slides.length) % slides.length;
+        slide.classList.toggle("is-active", position === 0);
+        slide.classList.toggle("is-next", position === 1);
+        slide.classList.toggle("is-back", position > 1);
+        slide.setAttribute("aria-hidden", String(position !== 0));
+      });
+    }
+
+    function startAutoplay() {
+      window.clearInterval(autoplayTimer);
+      if (isPaused || document.hidden) return;
+      autoplayTimer = window.setInterval(() => {
+        currentSlide = (currentSlide + 1) % slides.length;
+        updateSlide();
+      }, 4000);
+    }
+
+    function updateToggleButton() {
+      toggleButton.textContent = isPaused ? "Play slideshow" : "Pause slideshow";
+      toggleButton.setAttribute("aria-pressed", String(isPaused));
+    }
+
+    previousButton.addEventListener("click", () => {
+      currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+      updateSlide();
+      startAutoplay();
+    });
+
+    nextButton.addEventListener("click", () => {
+      currentSlide = (currentSlide + 1) % slides.length;
+      updateSlide();
+      startAutoplay();
+    });
+
+    toggleButton.addEventListener("click", () => {
+      isPaused = !isPaused;
+      updateToggleButton();
+      startAutoplay();
+    });
+
+    document.addEventListener("visibilitychange", startAutoplay);
+    updateSlide();
+    updateToggleButton();
+    startAutoplay();
+  }
 });
