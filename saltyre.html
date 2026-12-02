@@ -84,16 +84,27 @@
           Play church bell
         </button>
       </section>
-      <p class="island-description">
-        Port of a hundred poets
-      </p>
-      <img class="castle-image" src="assets/images/pentracentum2.jpg" alt="Pentracentum, port of the hundreds">
-      <p class="island-description">
-        Find peace in Pen
-      </p>
-      <img class="castle-image" src="assets/images/pentracentumclock3.jpg" alt="Pentracentum clock">
-      <p class="island-description">The village pub</p>
-      <img class="castle-image" src="assets/images/pubpentra.jpg" alt="The village pub in Pentracentum">
+      <section class="places-carousel pentracentum-carousel" aria-label="Pentracentum places" aria-roledescription="carousel">
+        <div class="places-stack" aria-live="off">
+          <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
+            <img class="castle-image" src="assets/images/pentracentum2.jpg" alt="Pentracentum, port of the hundreds">
+            <figcaption class="places-caption">Port of a hundred poets</figcaption>
+          </figure>
+          <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
+            <img class="castle-image" src="assets/images/pentracentumclock3.jpg" alt="Pentracentum clock">
+            <figcaption class="places-caption">Find peace in Pen</figcaption>
+          </figure>
+          <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true">
+            <img class="castle-image" src="assets/images/pubpentra.jpg" alt="The village pub in Pentracentum">
+            <figcaption class="places-caption">The village pub</figcaption>
+          </figure>
+        </div>
+        <div class="places-controls" aria-label="Slideshow controls">
+          <button class="places-control" type="button" data-slide-previous>Previous</button>
+          <button class="places-control" type="button" data-slide-toggle aria-pressed="false">Pause slideshow</button>
+          <button class="places-control" type="button" data-slide-next>Next</button>
+        </div>
+      </section>
       <h2 class="farm-forest-title">Fish, farm and forest</h2>
       <p class="farm-forest-description">
         Saltyre Island is rich in village life and has a thriving, old-fashioned rural tradition. Small farms and forest plantations shape the landscape, while local men often trade ploughs and axes for boats and fishing nets. They are also skilled stonemasons, building sturdy walls to keep their livestock safe.
