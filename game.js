@@ -16,8 +16,85 @@ if (container) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(scene.background);
     renderer.domElement.tabIndex = 0;
-    renderer.domElement.setAttribute("aria-label", "Saltyre Island 3D game. Use WASD or arrow keys to move.");
+    renderer.domElement.setAttribute("aria-label", "Saltyre Island game. Click here, then use WASD or arrow keys to move. Fish with E at the shore.");
     container.appendChild(renderer.domElement);
+
+    const gameStylesheet = document.createElement("link");
+    gameStylesheet.rel = "stylesheet";
+    gameStylesheet.href = "game.css";
+    document.head.appendChild(gameStylesheet);
+
+    const instructions = document.querySelector(".game-instructions");
+    if (instructions) {
+      instructions.textContent = "Click the game, then use WASD or arrow keys to move. At the shore, press E to cast; when you get a bite, press and hold E to reel it in. Press I or use the inventory button to see your catch.";
+    }
+
+    container.setAttribute("aria-label", "Saltyre Island 3D game scene");
+
+    // In-game inventory and fishing feedback overlay.
+    const hud = document.createElement("div");
+    hud.className = "game-hud";
+
+    const inventoryButton = document.createElement("button");
+    inventoryButton.className = "game-inventory-toggle";
+    inventoryButton.type = "button";
+    inventoryButton.setAttribute("aria-expanded", "false");
+    inventoryButton.setAttribute("aria-controls", "game-inventory-panel");
+
+    const inventoryPanel = document.createElement("section");
+    inventoryPanel.className = "game-inventory-panel";
+    inventoryPanel.id = "game-inventory-panel";
+    inventoryPanel.setAttribute("aria-label", "Fish inventory");
+    inventoryPanel.hidden = true;
+
+    const inventoryTitle = document.createElement("h4");
+    inventoryTitle.textContent = "Fish inventory";
+    const inventoryList = document.createElement("ul");
+    inventoryList.className = "game-inventory-list";
+    inventoryList.setAttribute("aria-live", "polite");
+    inventoryPanel.append(inventoryTitle, inventoryList);
+
+    const reelProgress = document.createElement("progress");
+    reelProgress.className = "game-reel-progress";
+    reelProgress.max = 1;
+    reelProgress.value = 0;
+    reelProgress.setAttribute("aria-label", "Reeling in the fish");
+    reelProgress.hidden = true;
+
+    hud.append(inventoryButton, inventoryPanel, reelProgress);
+    container.appendChild(hud);
+
+    const fishInventory = [];
+    const fishTypes = ["Silver mackerel", "Rockpool wrasse", "Bluefin sardine"];
+
+    function updateInventory() {
+      inventoryButton.textContent = `Inventory: ${fishInventory.length} fish (I)`;
+      inventoryList.replaceChildren();
+
+      if (fishInventory.length === 0) {
+        const emptyItem = document.createElement("li");
+        emptyItem.textContent = "No fish yet";
+        inventoryList.appendChild(emptyItem);
+        return;
+      }
+
+      const counts = new Map();
+      fishInventory.forEach((fish) => counts.set(fish, (counts.get(fish) || 0) + 1));
+      counts.forEach((count, fish) => {
+        const item = document.createElement("li");
+        item.textContent = `${fish} × ${count}`;
+        inventoryList.appendChild(item);
+      });
+    }
+
+    function toggleInventory() {
+      const isOpening = inventoryPanel.hidden;
+      inventoryPanel.hidden = !isOpening;
+      inventoryButton.setAttribute("aria-expanded", String(isOpening));
+    }
+
+    inventoryButton.addEventListener("click", toggleInventory);
+    updateInventory();
 
     scene.add(new THREE.HemisphereLight("#ffffff", "#52734b", 2));
     const sunlight = new THREE.DirectionalLight("#ffffff", 2.5);
@@ -63,7 +140,7 @@ if (container) {
 
       const crown = new THREE.Mesh(
         new THREE.ConeGeometry(1.05, 2.3, 8),
-        new THREE.MeshStandardMaterial({ color: "#28643b" })
+        new THREE.MeshStandardMaterial({ color: "#28643b", roughness: 1 })
       );
       crown.position.set(x, 2.45, z);
       scene.add(crown);
@@ -105,23 +182,90 @@ if (container) {
       "KeyW", "KeyA", "KeyS", "KeyD",
       "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"
     ]);
+    const shorelineRadius = 12.5;
+    let fishingState = "idle";
+    let biteTimer = 0;
+    let reelAmount = 0;
+    let reelMessageTimer = 0;
 
-    function isMovementKey(event) {
-      return movementKeys.has(event.code);
+    function isAtShore() {
+      return Math.hypot(fisherman.position.x, fisherman.position.z) >= shorelineRadius;
     }
 
-    renderer.domElement.addEventListener("keydown", (event) => {
-      if (!isMovementKey(event)) return;
-      event.preventDefault();
-      pressedKeys.add(event.code);
-    });
+    function setGameStatus(message) {
+      if (status) status.textContent = message;
+    }
+
+    function resetFishing(message) {
+      fishingState = "idle";
+      biteTimer = 0;
+      reelAmount = 0;
+      reelProgress.value = 0;
+      reelProgress.hidden = true;
+      if (message) setGameStatus(message);
+    }
+
+    function castLine() {
+      if (!isAtShore()) {
+        setGameStatus("Walk closer to the edge of the island before fishing.");
+        return;
+      }
+
+      fishingState = "waiting";
+      biteTimer = 2.5 + Math.random() * 2.5;
+      reelAmount = 0;
+      reelProgress.value = 0;
+      reelProgress.hidden = true;
+      setGameStatus("You cast your line. Wait here for a bite…");
+    }
+
+    function handleGameKeyDown(event) {
+      if (movementKeys.has(event.code)) {
+        event.preventDefault();
+        if (fishingState !== "idle") {
+          resetFishing("You stopped fishing. Move to explore, or press E at the shore to try again.");
+        }
+        pressedKeys.add(event.code);
+        return;
+      }
+
+      if (event.code === "KeyE") {
+        event.preventDefault();
+        pressedKeys.add(event.code);
+        if (event.repeat) return;
+
+        if (fishingState === "idle") {
+          castLine();
+        } else if (fishingState === "bite") {
+          fishingState = "reeling";
+          reelProgress.hidden = false;
+          setGameStatus("A fish is on the line! Keep holding E to reel it in.");
+        }
+        return;
+      }
+
+      if (event.code === "KeyI" && !event.repeat) {
+        event.preventDefault();
+        toggleInventory();
+      }
+    }
+
+    renderer.domElement.addEventListener("keydown", handleGameKeyDown);
 
     window.addEventListener("keyup", (event) => {
       pressedKeys.delete(event.code);
+      if (event.code === "KeyE" && fishingState === "reeling") {
+        fishingState = "bite";
+        setGameStatus("The fish is still on the line. Hold E again to continue reeling.");
+      }
     });
 
     window.addEventListener("blur", () => {
       pressedKeys.clear();
+      if (fishingState === "reeling") {
+        fishingState = "bite";
+        setGameStatus("The fish is still on the line. Hold E again to continue reeling.");
+      }
     });
 
     renderer.domElement.addEventListener("click", () => {
@@ -146,6 +290,30 @@ if (container) {
     const resizeObserver = new ResizeObserver(resizeScene);
     resizeObserver.observe(container);
     resizeScene();
+
+    function updateFishing(delta) {
+      if (fishingState === "waiting") {
+        biteTimer -= delta;
+        if (biteTimer <= 0) {
+          fishingState = "bite";
+          setGameStatus("A fish has bitten! Press and hold E to reel it in.");
+        }
+      } else if (fishingState === "reeling" && pressedKeys.has("KeyE")) {
+        reelAmount = Math.min(1, reelAmount + delta / 1.8);
+        reelProgress.value = reelAmount;
+        reelMessageTimer += delta;
+
+        if (reelAmount >= 1) {
+          const fish = fishTypes[Math.floor(Math.random() * fishTypes.length)];
+          fishInventory.push(fish);
+          updateInventory();
+          resetFishing(`You landed a ${fish}! It has been added to your inventory.`);
+        } else if (reelMessageTimer >= 0.6) {
+          reelMessageTimer = 0;
+          setGameStatus("Reeling in… keep holding E.");
+        }
+      }
+    }
 
     function render() {
       requestAnimationFrame(render);
@@ -174,6 +342,8 @@ if (container) {
         }
       }
 
+      updateFishing(delta);
+
       cameraTarget.set(fisherman.position.x, fisherman.position.y + 7, fisherman.position.z + 13);
       camera.position.lerp(cameraTarget, 1 - Math.exp(-5 * delta));
 
@@ -188,7 +358,7 @@ if (container) {
     }
 
     render();
-    if (status) status.textContent = "Island and fisherman ready. Click the game, then use WASD or arrow keys to move.";
+    setGameStatus("Island and fisherman ready. Walk to the shore and press E to fish.");
   } catch (error) {
     console.error("Could not start the Saltyre 3D scene:", error);
     if (status) {
