@@ -4,9 +4,9 @@ let source = await response.text();
 
 function replaceOnce(before, after, label) {
   const first = source.indexOf(before);
-  if (first < 0 || source.indexOf(before, first + before.length) !== -1) {
-    throw new Error(`Could not safely apply the wood feature patch at: ${label}`);
-  }
+  if (first < 0) throw new Error(`Could not find patch point: ${label}`);
+  const second = source.indexOf(before, first + before.length);
+  if (second >= 0) throw new Error(`Patch point is not unique: ${label}`);
   source = source.slice(0, first) + after + source.slice(first + before.length);
 }
 
@@ -37,7 +37,7 @@ replaceOnce(
 );
 replaceOnce(
   '      const foodHeading = document.createElement("h5");',
-  '      const materialsHeading = document.createElement("h5");\n      materialsHeading.className = "game-chest-section-title"; materialsHeading.textContent = "Materials";\n      element.appendChild(materialsHeading);\n      if (storage.materials.length) {\n        const material = { kind: "material", name: "Wood", count: storage.materials.length };\n        const itemIndex = flatStorageItems(side).findIndex((item) => item.kind === "material");\n        const row = document.createElement("div"); row.className = "game-chest-item";\n        if (selectedChestSide === side && selectedChestIndex === itemIndex) row.classList.add("is-selected");\n        row.textContent = `${material.name} × ${material.count}`;\n        row.setAttribute("aria-label", row.textContent); element.appendChild(row);\n      } else {\n        const empty = document.createElement("div"); empty.className = "game-chest-empty"; empty.textContent = "No materials"; element.appendChild(empty);\n      }\n      const foodHeading = document.createElement("h5");',
+  '      const materialsHeading = document.createElement("h5");\n      materialsHeading.className = "game-chest-section-title"; materialsHeading.textContent = "Materials";\n      element.appendChild(materialsHeading);\n      if (storage.materials.length) {\n        const itemIndex = flatStorageItems(side).findIndex((item) => item.kind === "material");\n        const row = document.createElement("div"); row.className = "game-chest-item";\n        if (selectedChestSide === side && selectedChestIndex === itemIndex) row.classList.add("is-selected");\n        row.textContent = `Wood × ${storage.materials.length}`;\n        row.setAttribute("aria-label", row.textContent); element.appendChild(row);\n      } else {\n        const empty = document.createElement("div"); empty.className = "game-chest-empty"; empty.textContent = "No materials"; element.appendChild(empty);\n      }\n      const foodHeading = document.createElement("h5");',
   "Materials chest section"
 );
 replaceOnce(
@@ -56,8 +56,8 @@ replaceOnce(
   "tree chop action and log animation"
 );
 replaceOnce(
-  'if (fishingState === "idle") { axeSwingTimer = 0.26; setGameStatus("You swing the wood-axe!"); }',
-  'if (fishingState === "idle") { axeSwingTimer = 0.26; chopNearbyTree(); }',
+  '          if (fishingState === "idle") { axeSwingTimer = 0.26; setGameStatus("You swing the wood-axe!"); }',
+  '          if (fishingState === "idle") { axeSwingTimer = 0.26; chopNearbyTree(); }',
   "axe hit processing"
 );
 replaceOnce(
@@ -65,16 +65,6 @@ replaceOnce(
   '      updateFishing(delta, elapsed);\n      updateFlyingWoodLogs(delta);',
   "wood log animation tick"
 );
-replaceOnce(
-  'Press I for your pack; select equipment with arrows and press E to equip. Fish at the shore with the fishing rod:',
-  'Press I for your pack; select equipment with arrows and press E to equip. Stand near a tree and press E three times with the wood-axe to collect wood. Fish at the shore with the fishing rod:',
-  "game instructions"
-);
 
 const patchedUrl = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
-try {
-  await import(patchedUrl);
-} catch (error) {
-  URL.revokeObjectURL(patchedUrl);
-  throw error;
-}
+await import(patchedUrl);
