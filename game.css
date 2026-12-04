@@ -45,32 +45,12 @@
   font-size: 1rem;
 }
 
-.game-inventory-list {
-  margin: 0;
-  padding-left: 1.25rem;
-}
+.game-inventory-list { margin: 0; padding-left: 1.25rem; }
+.game-reel-progress { width: 12rem; max-width: 100%; height: 1rem; accent-color: #244caa; }
 
-.game-reel-progress {
-  width: 12rem;
-  max-width: 100%;
-  height: 1rem;
-  accent-color: #244caa;
-}
+#game-world { position: relative; isolation: isolate; }
+#game-world canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
 
-#game-world {
-  position: relative;
-  isolation: isolate;
-}
-
-#game-world canvas {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* The HUD itself must span the game viewport while the chest is open. */
 .game-hud:has(.game-chest-screen:not([hidden])) {
   inset: 0;
   width: 100%;
@@ -81,9 +61,7 @@
 }
 
 .game-hud:has(.game-chest-screen:not([hidden])) > .game-inventory-toggle,
-.game-hud:has(.game-chest-screen:not([hidden])) > .game-inventory-panel {
-  display: none;
-}
+.game-hud:has(.game-chest-screen:not([hidden])) > .game-inventory-panel { display: none; }
 
 .game-chest-screen,
 .game-chest-screen[hidden] {
@@ -104,10 +82,7 @@
   color: #21180f;
   pointer-events: none;
 }
-
-.game-chest-screen[hidden] {
-  display: none;
-}
+.game-chest-screen[hidden] { display: none; }
 
 .game-chest-screen-title {
   position: absolute;
@@ -123,18 +98,13 @@
   text-align: center;
   white-space: nowrap;
 }
+.game-chest-columns { display: block; }
 
-.game-chest-columns {
-  display: block;
-}
-
-.game-chest-column,
-.game-chest-column[aria-label="Character inventory"],
-.game-chest-column[aria-label="Treasure chest inventory"] {
+.game-chest-column {
   position: absolute;
   top: 50%;
-  width: min(27%, 19rem);
-  max-height: min(70%, 25rem);
+  width: min(38%, 27rem);
+  max-height: min(76%, 34rem);
   overflow-y: auto;
   padding: 0.85rem;
   transform: translateY(-50%);
@@ -144,33 +114,13 @@
   box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
   pointer-events: auto;
 }
-
-.game-chest-column[aria-label="Character inventory"] {
-  left: clamp(0.65rem, 3vw, 2rem);
-  right: auto;
-}
-
-.game-chest-column[aria-label="Treasure chest inventory"] {
-  left: auto;
-  right: clamp(0.65rem, 3vw, 2rem);
-}
-
-.game-chest-column.is-active-column {
-  border-color: #3157a4;
-  box-shadow: 0 0 0 3px rgb(49 87 164 / 30%), 0 4px 16px rgb(0 0 0 / 35%);
-}
-
-.game-chest-column h4 {
-  margin: 0 0 0.65rem;
-  font-size: 1rem;
-  text-align: center;
-}
-
-.game-chest-rows {
-  display: grid;
-  gap: 0.45rem;
-}
-
+.game-chest-column[aria-label="Sack"] { left: clamp(0.65rem, 3vw, 2rem); right: auto; }
+.game-chest-column[aria-label="Chest"] { left: auto; right: clamp(0.65rem, 3vw, 2rem); }
+.game-chest-column.is-active-column { border-color: #3157a4; box-shadow: 0 0 0 3px rgb(49 87 164 / 30%), 0 4px 16px rgb(0 0 0 / 35%); }
+.game-chest-column h4 { margin: 0 0 0.65rem; font-size: 1rem; text-align: center; }
+.game-chest-section-title { margin: 0.65rem 0 0.35rem; padding-bottom: 0.25rem; border-bottom: 1px solid #b9a17c; font-size: 0.9rem; }
+.game-chest-rows { display: grid; gap: 0.45rem; }
+.game-chest-empty { padding: 0.35rem 0.5rem; color: #675b49; font-size: 0.85rem; font-style: italic; }
 .game-chest-item {
   display: flex;
   align-items: center;
@@ -183,17 +133,8 @@
   background: #f0eadc;
   font-size: 0.92rem;
 }
-
-.game-chest-item.is-selected {
-  border-color: #d20d16;
-  box-shadow: 0 0 0 2px rgb(210 13 22 / 25%);
-  background: #fff;
-}
-
-.game-chest-item strong {
-  white-space: nowrap;
-}
-
+.game-chest-item.is-selected { border-color: #d20d16; box-shadow: 0 0 0 2px rgb(210 13 22 / 25%); background: #fff; }
+.game-chest-item strong { white-space: nowrap; }
 .game-chest-controls {
   position: absolute;
   bottom: 0.8rem;
@@ -214,36 +155,9 @@
 }
 
 @media (max-width: 650px) {
-  .game-chest-column,
-  .game-chest-column[aria-label="Character inventory"],
-  .game-chest-column[aria-label="Treasure chest inventory"] {
-    top: 4.2rem;
-    bottom: 4rem;
-    width: calc(50% - 0.9rem);
-    max-height: none;
-    padding: 0.5rem;
-    transform: none;
-  }
-
-  .game-chest-column[aria-label="Character inventory"] {
-    left: 0.5rem;
-  }
-
-  .game-chest-column[aria-label="Treasure chest inventory"] {
-    right: 0.5rem;
-  }
-
-  .game-chest-item {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.15rem;
-    font-size: 0.78rem;
-  }
-
-  .game-chest-controls {
-    width: calc(100% - 1rem);
-    max-width: none;
-    bottom: 0.45rem;
-    font-size: 0.72rem;
-  }
+  .game-chest-column { top: 4.2rem; bottom: 4rem; width: calc(50% - 0.9rem); max-height: none; padding: 0.5rem; transform: none; }
+  .game-chest-column[aria-label="Sack"] { left: 0.5rem; right: auto; }
+  .game-chest-column[aria-label="Chest"] { right: 0.5rem; left: auto; }
+  .game-chest-item { align-items: flex-start; flex-direction: column; gap: 0.15rem; font-size: 0.78rem; }
+  .game-chest-controls { width: calc(100% - 1rem); max-width: none; bottom: 0.45rem; font-size: 0.72rem; }
 }
