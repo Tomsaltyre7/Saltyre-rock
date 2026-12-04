@@ -1,195 +1,116 @@
-.game-hud {
-  position: absolute;
-  z-index: 4;
-  top: 0.75rem;
-  left: 0.75rem;
-  display: grid;
-  justify-items: start;
-  gap: 0.5rem;
-  max-width: min(18rem, calc(100% - 1.5rem));
-  pointer-events: none;
-  text-align: left;
-}
-
-.game-inventory-toggle {
-  padding: 0.55rem 0.75rem;
-  border: 2px solid #244caa;
-  border-radius: 0.4rem;
-  background: antiquewhite;
-  color: #000;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.game-inventory-toggle:hover,
-.game-inventory-toggle:focus-visible {
-  background: #fff;
-  text-decoration: underline;
-}
-
-.game-inventory-panel {
-  min-width: 12rem;
-  padding: 0.65rem 0.85rem;
-  border: 2px solid #244caa;
-  border-radius: 0.4rem;
-  background: rgb(255 250 240 / 96%);
-  color: #000;
-  pointer-events: auto;
-  text-align: left;
-}
-
-.game-inventory-panel h4 {
-  margin: 0 0 0.35rem;
-  font-size: 1rem;
-}
-
-.game-inventory-list {
-  margin: 0;
-  padding-left: 1.25rem;
-}
-
-.game-reel-progress {
-  width: 12rem;
-  max-width: 100%;
-  height: 1rem;
-  accent-color: #244caa;
-}
-
-#game-world {
-  position: relative;
-}
-
-#game-world canvas {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 .game-chest-screen {
   position: absolute;
   z-index: 5;
-  top: 50%;
-  left: 50%;
-  width: min(52rem, calc(100% - 2rem));
-  max-height: calc(100% - 2rem);
-  overflow: auto;
-  padding: clamp(0.75rem, 3vw, 1.4rem);
-  transform: translate(-50%, -50%);
-  border: 3px solid #5b3b20;
-  border-radius: 0.65rem;
-  background: rgb(255 248 231 / 98%);
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 35%);
-  color: #21180f;
-  pointer-events: auto;
+  inset: 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.5fr) minmax(12rem, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title title title"
+    "player . chest"
+    "controls controls controls";
+  align-items: center;
+  gap: 0.65rem;
+  width: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
 }
 
-.game-chest-screen[hidden],
-.game-inventory-panel[hidden],
-.game-reel-progress[hidden] {
-  display: none;
-}
-
-/* The chest interface has its own character-inventory column; hide the small
-   HUD inventory while the two-column chest screen is open to prevent overlap. */
-.game-hud:has(.game-chest-screen:not([hidden])) > .game-inventory-panel {
+.game-chest-screen[hidden] {
   display: none;
 }
 
 .game-chest-screen-title {
-  margin: 0 0 0.8rem;
-  padding: 0;
-  background: transparent;
-  text-align: center;
+  grid-area: title;
+  justify-self: center;
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border: 2px solid #5b3b20;
+  border-radius: 0.5rem;
+  background: rgb(255 248 231 / 96%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
 }
 
 .game-chest-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 0.8rem;
+  display: contents;
+}
+
+.game-chest-column[aria-label="Character inventory"] {
+  grid-area: player;
+}
+
+.game-chest-column[aria-label="Treasure chest inventory"] {
+  grid-area: chest;
+  justify-self: end;
+  width: 100%;
 }
 
 .game-chest-column {
-  min-width: 0;
-  padding: 0.65rem;
-  border: 2px solid #b8a78d;
-  border-radius: 0.4rem;
-  background: #fffdf7;
+  width: min(100%, 18rem);
+  padding: 0.85rem;
+  border: 2px solid #85643d;
+  border-radius: 0.55rem;
+  background: rgb(255 248 231 / 96%);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 28%);
+  pointer-events: auto;
 }
 
 .game-chest-column.is-active-column {
   border-color: #3157a4;
-  box-shadow: 0 0 0 2px rgb(49 87 164 / 18%);
-}
-
-.game-chest-column h4 {
-  margin: 0 0 0.55rem;
-  font-size: 1rem;
-  text-align: center;
-}
-
-.game-chest-rows {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.game-chest-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 2.35rem;
-  padding: 0.4rem 0.5rem;
-  border: 2px solid transparent;
-  border-radius: 0.3rem;
-  background: #f0eadc;
-  font-size: 0.92rem;
-}
-
-.game-chest-item.is-selected {
-  border-color: #d20d16;
-  box-shadow: 0 0 0 1px #d20d16;
-  background: #fff;
-}
-
-.game-chest-item strong {
-  white-space: nowrap;
+  box-shadow: 0 0 0 3px rgb(49 87 164 / 28%), 0 3px 12px rgb(0 0 0 / 28%);
 }
 
 .game-chest-controls {
-  margin: 0.8rem 0 0;
-  padding: 0.5rem;
-  border-radius: 0.3rem;
-  background: #eee5d4;
+  grid-area: controls;
+  justify-self: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #85643d;
+  border-radius: 0.45rem;
+  background: rgb(255 248 231 / 96%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
   font-size: 0.85rem;
-  line-height: 1.4;
-  text-align: center;
+  line-height: 1.35;
+  pointer-events: auto;
 }
 
-@media (max-width: 540px) {
-  .game-chest-screen {
-    width: calc(100% - 1rem);
-  }
+.game-hud:has(.game-chest-screen:not([hidden])) > .game-inventory-panel {
+  display: none;
+}
 
-  .game-chest-columns {
+@media (max-width: 700px) {
+  .game-chest-screen {
+    inset: 0.4rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title title"
+      "player chest"
+      "controls controls";
     gap: 0.4rem;
   }
 
   .game-chest-column {
-    padding: 0.4rem;
+    width: 100%;
+    padding: 0.45rem;
   }
 
   .game-chest-item {
     display: grid;
-    gap: 0.1rem;
+    gap: 0.15rem;
     font-size: 0.78rem;
   }
 
   .game-chest-controls {
     font-size: 0.72rem;
+    text-align: center;
   }
 }
