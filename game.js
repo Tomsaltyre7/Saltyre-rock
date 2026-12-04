@@ -16,7 +16,10 @@ if (container) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(scene.background);
     renderer.domElement.tabIndex = 0;
-    renderer.domElement.setAttribute("aria-label", "Saltyre Island game. Click here, then use WASD or arrow keys to move. Fish with E at the shore.");
+    renderer.domElement.setAttribute(
+      "aria-label",
+      "Saltyre Island game. Click here, then use WASD or arrow keys to move. Fish with E at the shore."
+    );
     container.appendChild(renderer.domElement);
 
     const gameStylesheet = document.createElement("link");
@@ -31,7 +34,7 @@ if (container) {
 
     container.setAttribute("aria-label", "Saltyre Island 3D game scene");
 
-    // In-game inventory and fishing feedback overlay.
+    // Inventory and fishing feedback overlay.
     const hud = document.createElement("div");
     hud.className = "game-hud";
 
@@ -60,12 +63,11 @@ if (container) {
     reelProgress.value = 0;
     reelProgress.setAttribute("aria-label", "Reeling in the fish");
     reelProgress.hidden = true;
-
     hud.append(inventoryButton, inventoryPanel, reelProgress);
     container.appendChild(hud);
 
     const fishInventory = [];
-    const fishTypes = ["Silver mackerel", "Rockpool wrasse", "Bluefin sardine"];
+    const fishTypes = ["Mackerel", "Rockpool wrasse", "Sardine"];
 
     function updateInventory() {
       inventoryButton.textContent = `Inventory: ${fishInventory.length} fish (I)`;
@@ -116,6 +118,15 @@ if (container) {
     island.rotation.x = -Math.PI / 2;
     island.position.y = 0;
     scene.add(island);
+
+    // A sandy rim gives the fish a visible beach to land on.
+    const beach = new THREE.Mesh(
+      new THREE.RingGeometry(15, 17.9, 64),
+      new THREE.MeshStandardMaterial({ color: "#d8c28c", roughness: 1, side: THREE.DoubleSide })
+    );
+    beach.rotation.x = -Math.PI / 2;
+    beach.position.y = 0.035;
+    scene.add(beach);
 
     function addHill(x, z, radius, height, color) {
       const hill = new THREE.Mesh(
@@ -174,7 +185,6 @@ if (container) {
       fisherman.add(leg);
     }
 
-    // A simple arm and black rod appear while the fisherman is fishing.
     function makeSegment(start, end, radius, material) {
       const startPoint = new THREE.Vector3(...start);
       const endPoint = new THREE.Vector3(...end);
@@ -190,24 +200,24 @@ if (container) {
       return segment;
     }
 
-    const arm = makeSegment([0.3, 1.52, 0], [0.48, 1.35, 0.18], 0.11, clothes);
-    fisherman.add(arm);
+    fisherman.add(makeSegment([0.3, 1.52, 0], [0.48, 1.35, 0.18], 0.11, clothes));
 
     const fishingRod = new THREE.Group();
     const rodStart = new THREE.Vector3(0.48, 1.36, 0.2);
     const rodEnd = new THREE.Vector3(1.08, 1.95, 0.5);
-    const rod = makeSegment(rodStart.toArray(), rodEnd.toArray(), 0.035, new THREE.MeshStandardMaterial({ color: "#171717", roughness: 0.7 }));
-    fishingRod.add(rod);
+    fishingRod.add(
+      makeSegment(
+        rodStart.toArray(),
+        rodEnd.toArray(),
+        0.035,
+        new THREE.MeshStandardMaterial({ color: "#171717", roughness: 0.7 })
+      )
+    );
     fishingRod.visible = false;
     fisherman.add(fishingRod);
 
-    // Fishing line is drawn from the rod tip out towards the water.
-    const fishingLineGeometry = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(),
-      new THREE.Vector3(0, 0, 1)
-    ]);
     const fishingLine = new THREE.Line(
-      fishingLineGeometry,
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, 1)]),
       new THREE.LineBasicMaterial({ color: "#252525" })
     );
     fishingLine.visible = false;
@@ -229,6 +239,8 @@ if (container) {
     let landingFish = null;
     let landingTimer = 0;
     let caughtFishName = "";
+    let fishStart = new THREE.Vector3();
+    let fishLanding = new THREE.Vector3();
 
     function isAtShore() {
       return Math.hypot(fisherman.position.x, fisherman.position.z) >= shorelineRadius;
@@ -238,50 +250,90 @@ if (container) {
       if (status) status.textContent = message;
     }
 
+    function addFishFin(fish, points, material, x = 0, y = 0, z = 0) {
+      const shape = new THREE.Shape();
+      shape.moveTo(points[0][0], points[0][1]);
+      for (let index = 1; index < points.length; index += 1) {
+        shape.lineTo(points[index][0], points[index][1]);
+      }
+      shape.closePath();
+
+      const fin = new THREE.Mesh(new THREE.ShapeGeometry(shape), material);
+      fin.rotation.x = -Math.PI / 2;
+      fin.position.set(x, y, z);
+      fish.add(fin);
+      return fin;
+    }
+
     function createLandedFish() {
       const fish = new THREE.Group();
-      const silhouette = new THREE.Shape();
-      silhouette.moveTo(-0.75, 0);
-      silhouette.quadraticCurveTo(-0.35, 0.38, 0.28, 0.2);
-      silhouette.lineTo(0.72, 0.52);
-      silhouette.lineTo(0.6, 0.08);
-      silhouette.quadraticCurveTo(0.85, 0, 0.6, -0.08);
-      silhouette.lineTo(0.72, -0.52);
-      silhouette.lineTo(0.28, -0.2);
-      silhouette.quadraticCurveTo(-0.35, -0.38, -0.75, 0);
+      const silver = new THREE.MeshStandardMaterial({
+        color: "#aeb7ba",
+        roughness: 0.45,
+        metalness: 0.12,
+        transparent: true
+      });
+      const darkerSilver = new THREE.MeshStandardMaterial({
+        color: "#727e83",
+        roughness: 0.6,
+        transparent: true,
+        side: THREE.DoubleSide
+      });
+      const dark = new THREE.MeshStandardMaterial({
+        color: "#333a3d",
+        roughness: 0.5,
+        transparent: true
+      });
 
-      const fishFill = new THREE.Mesh(
-        new THREE.ShapeGeometry(silhouette),
-        new THREE.MeshBasicMaterial({ color: "#aeb4b6", side: THREE.DoubleSide })
-      );
-      fish.add(fishFill);
+      // Rounded, silvery body with visible tail, fins, gills, and eyes.
+      const body = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), silver);
+      body.scale.set(0.78, 0.19, 0.34);
+      fish.add(body);
 
-      const outline = new THREE.LineLoop(
-        new THREE.BufferGeometry().setFromPoints(silhouette.getPoints(32)),
-        new THREE.LineBasicMaterial({ color: "#51585b" })
-      );
-      fish.add(outline);
+      addFishFin(fish, [[-0.18, 0], [-0.56, 0.3], [-0.46, 0], [-0.56, -0.3]], darkerSilver, -0.68, 0.015, 0);
+      addFishFin(fish, [[-0.35, 0], [-0.05, 0.25], [0.18, 0.06], [0.25, 0]], darkerSilver, -0.03, 0.13, 0);
+      addFishFin(fish, [[-0.18, 0], [0.12, 0.2], [0.28, 0.02]], darkerSilver, -0.1, -0.12, 0);
+      addFishFin(fish, [[-0.08, 0], [0.15, 0.2], [0.38, 0.08]], darkerSilver, 0.12, 0.03, 0.23);
 
-      const eye = new THREE.Mesh(
-        new THREE.CircleGeometry(0.035, 8),
-        new THREE.MeshBasicMaterial({ color: "#242424" })
-      );
-      eye.position.set(-0.48, 0.055, 0.015);
-      fish.add(eye);
+      // Eyes sit on both sides so the fish reads from either camera angle.
+      for (const side of [-1, 1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), dark);
+        eye.position.set(0.49, 0.07, side * 0.27);
+        fish.add(eye);
 
-      // Lay the flat silhouette on the island ground.
-      fish.rotation.x = -Math.PI / 2;
-      fish.position.y = 0.12;
+        const gill = new THREE.Mesh(
+          new THREE.TorusGeometry(0.14, 0.018, 6, 16, Math.PI * 0.8),
+          darkerSilver
+        );
+        gill.position.set(0.28, 0.02, side * 0.285);
+        gill.rotation.y = side * 0.25;
+        gill.rotation.z = Math.PI * 0.55;
+        fish.add(gill);
+      }
 
+      // Place it just above the sand. Its nose points roughly inland.
       const radial = new THREE.Vector2(fisherman.position.x, fisherman.position.z);
       if (radial.lengthSq() < 0.001) radial.set(0, 1);
       radial.normalize();
-      fish.position.x = radial.x * 15.8;
-      fish.position.z = radial.y * 15.8;
-      fish.rotation.y = Math.atan2(radial.x, radial.y);
-      fish.scale.setScalar(0.15);
+      fishLanding.set(radial.x * 15.8, 0.12, radial.y * 15.8);
+      fishStart.set(radial.x * 17.4, 0.6, radial.y * 17.4);
+      fish.position.copy(fishStart);
+      fish.rotation.y = Math.atan2(radial.y, -radial.x);
+      fish.scale.setScalar(0.82);
       scene.add(fish);
       return fish;
+    }
+
+    function setFishOpacity(object, opacity) {
+      object.traverse((child) => {
+        if (child.material) {
+          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          materials.forEach((material) => {
+            material.opacity = opacity;
+            material.transparent = true;
+          });
+        }
+      });
     }
 
     function resetFishing(message) {
@@ -364,9 +416,7 @@ if (container) {
       }
     });
 
-    renderer.domElement.addEventListener("click", () => {
-      renderer.domElement.focus();
-    });
+    renderer.domElement.addEventListener("click", () => renderer.domElement.focus());
 
     const movementDirection = new THREE.Vector3();
     const cameraTarget = new THREE.Vector3();
@@ -379,7 +429,6 @@ if (container) {
       const width = container.clientWidth;
       const height = container.clientHeight;
       if (!width || !height) return;
-
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
@@ -393,10 +442,8 @@ if (container) {
       const isFishing = fishingState !== "idle";
       fishingRod.visible = isFishing;
       fishingLine.visible = isFishing;
-
       if (!isFishing) return;
 
-      // Give the rod a small, gentle bob while waiting or reeling.
       fishingRod.rotation.z = Math.sin(time * 4) * (fishingState === "reeling" ? 0.08 : 0.035);
       fisherman.updateMatrixWorld(true);
       rodTipWorld.copy(rodEnd);
@@ -410,6 +457,40 @@ if (container) {
         fisherman.position.z + forwardZ * 5
       );
       fishingLine.geometry.setFromPoints([rodTipWorld, lineEndWorld]);
+    }
+
+    function updateLandingFish(delta) {
+      landingTimer += delta;
+      const flightDuration = 0.8;
+      const flopDuration = 0.9;
+      const fadeDuration = 0.65;
+
+      if (landingTimer < flightDuration) {
+        const progress = landingTimer / flightDuration;
+        const eased = progress * progress * (3 - 2 * progress);
+        landingFish.position.x = THREE.MathUtils.lerp(fishStart.x, fishLanding.x, eased);
+        landingFish.position.z = THREE.MathUtils.lerp(fishStart.z, fishLanding.z, eased);
+        landingFish.position.y = THREE.MathUtils.lerp(fishStart.y, fishLanding.y, eased)
+          + Math.sin(progress * Math.PI) * 1.2;
+        landingFish.rotation.z = Math.sin(progress * Math.PI * 2) * 0.22;
+      } else if (landingTimer < flightDuration + flopDuration) {
+        const flopTime = landingTimer - flightDuration;
+        landingFish.position.copy(fishLanding);
+        landingFish.position.y += 0.03 + Math.abs(Math.sin(flopTime * 14)) * 0.22;
+        landingFish.rotation.z = Math.sin(flopTime * 14) * 0.3;
+      } else if (landingTimer < flightDuration + flopDuration + fadeDuration) {
+        const fadeProgress = (landingTimer - flightDuration - flopDuration) / fadeDuration;
+        landingFish.position.copy(fishLanding);
+        landingFish.position.y += fadeProgress * 0.25;
+        landingFish.scale.setScalar(0.82 * (1 - fadeProgress));
+        setFishOpacity(landingFish, 1 - fadeProgress);
+      } else {
+        scene.remove(landingFish);
+        landingFish = null;
+        fishInventory.push(caughtFishName);
+        updateInventory();
+        resetFishing(`You landed a ${caughtFishName}! It has been added to your inventory.`);
+      }
     }
 
     function updateFishing(delta, time) {
@@ -430,28 +511,13 @@ if (container) {
           landingTimer = 0;
           fishingState = "landing";
           reelProgress.hidden = true;
-          setGameStatus(`You landed a ${caughtFishName}! It is being added to your inventory…`);
+          setGameStatus(`You caught a ${caughtFishName}! Watch it land on the beach…`);
         } else if (reelMessageTimer >= 0.6) {
           reelMessageTimer = 0;
           setGameStatus("Reeling in… keep holding E.");
         }
       } else if (fishingState === "landing" && landingFish) {
-        landingTimer += delta;
-        const revealDuration = 0.45;
-        const fadeDuration = 0.65;
-        if (landingTimer < revealDuration) {
-          landingFish.scale.setScalar(0.15 + 0.85 * (landingTimer / revealDuration));
-        } else if (landingTimer < revealDuration + fadeDuration) {
-          const fade = (landingTimer - revealDuration) / fadeDuration;
-          landingFish.scale.setScalar(Math.max(0.01, 1 - fade));
-          landingFish.position.y = 0.12 + fade * 0.7;
-        } else {
-          scene.remove(landingFish);
-          landingFish = null;
-          fishInventory.push(caughtFishName);
-          updateInventory();
-          resetFishing(`You landed a ${caughtFishName}! It has been added to your inventory.`);
-        }
+        updateLandingFish(delta);
       }
 
       updateFishingVisuals(time);
@@ -459,19 +525,14 @@ if (container) {
 
     function render() {
       requestAnimationFrame(render);
-
       const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
+
       const left = pressedKeys.has("KeyA") || pressedKeys.has("ArrowLeft");
       const right = pressedKeys.has("KeyD") || pressedKeys.has("ArrowRight");
       const forward = pressedKeys.has("KeyW") || pressedKeys.has("ArrowUp");
       const backward = pressedKeys.has("KeyS") || pressedKeys.has("ArrowDown");
-
-      movementDirection.set(
-        Number(right) - Number(left),
-        0,
-        Number(backward) - Number(forward)
-      );
+      movementDirection.set(Number(right) - Number(left), 0, Number(backward) - Number(forward));
 
       if (movementDirection.lengthSq() > 0) {
         movementDirection.normalize();
@@ -486,17 +547,10 @@ if (container) {
       }
 
       updateFishing(delta, elapsed);
-
       cameraTarget.set(fisherman.position.x, fisherman.position.y + 7, fisherman.position.z + 13);
       camera.position.lerp(cameraTarget, 1 - Math.exp(-5 * delta));
-
-      characterLookTarget.set(
-        fisherman.position.x,
-        fisherman.position.y + 1,
-        fisherman.position.z
-      );
+      characterLookTarget.set(fisherman.position.x, fisherman.position.y + 1, fisherman.position.z);
       camera.lookAt(characterLookTarget);
-
       renderer.render(scene, camera);
     }
 
