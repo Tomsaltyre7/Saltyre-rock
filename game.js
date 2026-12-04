@@ -174,6 +174,45 @@ if (container) {
       fisherman.add(leg);
     }
 
+    // A simple arm and black rod appear while the fisherman is fishing.
+    function makeSegment(start, end, radius, material) {
+      const startPoint = new THREE.Vector3(...start);
+      const endPoint = new THREE.Vector3(...end);
+      const segment = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, startPoint.distanceTo(endPoint), 8),
+        material
+      );
+      segment.position.copy(startPoint).add(endPoint).multiplyScalar(0.5);
+      segment.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        endPoint.sub(startPoint).normalize()
+      );
+      return segment;
+    }
+
+    const arm = makeSegment([0.3, 1.52, 0], [0.48, 1.35, 0.18], 0.11, clothes);
+    fisherman.add(arm);
+
+    const fishingRod = new THREE.Group();
+    const rodStart = new THREE.Vector3(0.48, 1.36, 0.2);
+    const rodEnd = new THREE.Vector3(1.08, 1.95, 0.5);
+    const rod = makeSegment(rodStart.toArray(), rodEnd.toArray(), 0.035, new THREE.MeshStandardMaterial({ color: "#171717", roughness: 0.7 }));
+    fishingRod.add(rod);
+    fishingRod.visible = false;
+    fisherman.add(fishingRod);
+
+    // Fishing line is drawn from the rod tip out towards the water.
+    const fishingLineGeometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(),
+      new THREE.Vector3(0, 0, 1)
+    ]);
+    const fishingLine = new THREE.Line(
+      fishingLineGeometry,
+      new THREE.LineBasicMaterial({ color: "#252525" })
+    );
+    fishingLine.visible = false;
+    scene.add(fishingLine);
+
     fisherman.position.set(0, 0, 7);
     scene.add(fisherman);
 
@@ -187,6 +226,9 @@ if (container) {
     let biteTimer = 0;
     let reelAmount = 0;
     let reelMessageTimer = 0;
+    let landingFish = null;
+    let landingTimer = 0;
+    let caughtFishName = "";
 
     function isAtShore() {
       return Math.hypot(fisherman.position.x, fisherman.position.z) >= shorelineRadius;
@@ -196,12 +238,64 @@ if (container) {
       if (status) status.textContent = message;
     }
 
+    function createLandedFish() {
+      const fish = new THREE.Group();
+      const silhouette = new THREE.Shape();
+      silhouette.moveTo(-0.75, 0);
+      silhouette.quadraticCurveTo(-0.35, 0.38, 0.28, 0.2);
+      silhouette.lineTo(0.72, 0.52);
+      silhouette.lineTo(0.6, 0.08);
+      silhouette.quadraticCurveTo(0.85, 0, 0.6, -0.08);
+      silhouette.lineTo(0.72, -0.52);
+      silhouette.lineTo(0.28, -0.2);
+      silhouette.quadraticCurveTo(-0.35, -0.38, -0.75, 0);
+
+      const fishFill = new THREE.Mesh(
+        new THREE.ShapeGeometry(silhouette),
+        new THREE.MeshBasicMaterial({ color: "#aeb4b6", side: THREE.DoubleSide })
+      );
+      fish.add(fishFill);
+
+      const outline = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(silhouette.getPoints(32)),
+        new THREE.LineBasicMaterial({ color: "#51585b" })
+      );
+      fish.add(outline);
+
+      const eye = new THREE.Mesh(
+        new THREE.CircleGeometry(0.035, 8),
+        new THREE.MeshBasicMaterial({ color: "#242424" })
+      );
+      eye.position.set(-0.48, 0.055, 0.015);
+      fish.add(eye);
+
+      // Lay the flat silhouette on the island ground.
+      fish.rotation.x = -Math.PI / 2;
+      fish.position.y = 0.12;
+
+      const radial = new THREE.Vector2(fisherman.position.x, fisherman.position.z);
+      if (radial.lengthSq() < 0.001) radial.set(0, 1);
+      radial.normalize();
+      fish.position.x = radial.x * 15.8;
+      fish.position.z = radial.y * 15.8;
+      fish.rotation.y = Math.atan2(radial.x, radial.y);
+      fish.scale.setScalar(0.15);
+      scene.add(fish);
+      return fish;
+    }
+
     function resetFishing(message) {
       fishingState = "idle";
       biteTimer = 0;
       reelAmount = 0;
       reelProgress.value = 0;
       reelProgress.hidden = true;
+      fishingRod.visible = false;
+      fishingLine.visible = false;
+      if (landingFish) {
+        scene.remove(landingFish);
+        landingFish = null;
+      }
       if (message) setGameStatus(message);
     }
 
@@ -212,6 +306,8 @@ if (container) {
       }
 
       fishingState = "waiting";
+      fishingRod.visible = true;
+      fishingLine.visible = true;
       biteTimer = 2.5 + Math.random() * 2.5;
       reelAmount = 0;
       reelProgress.value = 0;
@@ -222,7 +318,7 @@ if (container) {
     function handleGameKeyDown(event) {
       if (movementKeys.has(event.code)) {
         event.preventDefault();
-        if (fishingState !== "idle") {
+        if (["waiting", "bite", "reeling"].includes(fishingState)) {
           resetFishing("You stopped fishing. Move to explore, or press E at the shore to try again.");
         }
         pressedKeys.add(event.code);
@@ -275,6 +371,8 @@ if (container) {
     const movementDirection = new THREE.Vector3();
     const cameraTarget = new THREE.Vector3();
     const characterLookTarget = new THREE.Vector3();
+    const rodTipWorld = new THREE.Vector3();
+    const lineEndWorld = new THREE.Vector3();
     const clock = new THREE.Clock();
 
     function resizeScene() {
@@ -291,7 +389,30 @@ if (container) {
     resizeObserver.observe(container);
     resizeScene();
 
-    function updateFishing(delta) {
+    function updateFishingVisuals(time) {
+      const isFishing = fishingState !== "idle";
+      fishingRod.visible = isFishing;
+      fishingLine.visible = isFishing;
+
+      if (!isFishing) return;
+
+      // Give the rod a small, gentle bob while waiting or reeling.
+      fishingRod.rotation.z = Math.sin(time * 4) * (fishingState === "reeling" ? 0.08 : 0.035);
+      fisherman.updateMatrixWorld(true);
+      rodTipWorld.copy(rodEnd);
+      fisherman.localToWorld(rodTipWorld);
+
+      const forwardX = Math.sin(fisherman.rotation.y);
+      const forwardZ = Math.cos(fisherman.rotation.y);
+      lineEndWorld.set(
+        fisherman.position.x + forwardX * 5,
+        0.08,
+        fisherman.position.z + forwardZ * 5
+      );
+      fishingLine.geometry.setFromPoints([rodTipWorld, lineEndWorld]);
+    }
+
+    function updateFishing(delta, time) {
       if (fishingState === "waiting") {
         biteTimer -= delta;
         if (biteTimer <= 0) {
@@ -304,21 +425,43 @@ if (container) {
         reelMessageTimer += delta;
 
         if (reelAmount >= 1) {
-          const fish = fishTypes[Math.floor(Math.random() * fishTypes.length)];
-          fishInventory.push(fish);
-          updateInventory();
-          resetFishing(`You landed a ${fish}! It has been added to your inventory.`);
+          caughtFishName = fishTypes[Math.floor(Math.random() * fishTypes.length)];
+          landingFish = createLandedFish();
+          landingTimer = 0;
+          fishingState = "landing";
+          reelProgress.hidden = true;
+          setGameStatus(`You landed a ${caughtFishName}! It is being added to your inventory…`);
         } else if (reelMessageTimer >= 0.6) {
           reelMessageTimer = 0;
           setGameStatus("Reeling in… keep holding E.");
         }
+      } else if (fishingState === "landing" && landingFish) {
+        landingTimer += delta;
+        const revealDuration = 0.45;
+        const fadeDuration = 0.65;
+        if (landingTimer < revealDuration) {
+          landingFish.scale.setScalar(0.15 + 0.85 * (landingTimer / revealDuration));
+        } else if (landingTimer < revealDuration + fadeDuration) {
+          const fade = (landingTimer - revealDuration) / fadeDuration;
+          landingFish.scale.setScalar(Math.max(0.01, 1 - fade));
+          landingFish.position.y = 0.12 + fade * 0.7;
+        } else {
+          scene.remove(landingFish);
+          landingFish = null;
+          fishInventory.push(caughtFishName);
+          updateInventory();
+          resetFishing(`You landed a ${caughtFishName}! It has been added to your inventory.`);
+        }
       }
+
+      updateFishingVisuals(time);
     }
 
     function render() {
       requestAnimationFrame(render);
 
       const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
       const left = pressedKeys.has("KeyA") || pressedKeys.has("ArrowLeft");
       const right = pressedKeys.has("KeyD") || pressedKeys.has("ArrowRight");
       const forward = pressedKeys.has("KeyW") || pressedKeys.has("ArrowUp");
@@ -342,7 +485,7 @@ if (container) {
         }
       }
 
-      updateFishing(delta);
+      updateFishing(delta, elapsed);
 
       cameraTarget.set(fisherman.position.x, fisherman.position.y + 7, fisherman.position.z + 13);
       camera.position.lerp(cameraTarget, 1 - Math.exp(-5 * delta));
