@@ -15,15 +15,15 @@ if (container) {
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(scene.background);
+    renderer.domElement.tabIndex = 0;
+    renderer.domElement.setAttribute("aria-label", "Saltyre Island 3D game. Use WASD or arrow keys to move.");
     container.appendChild(renderer.domElement);
 
-    // Soft ambient light and sunlight make the simple shapes easy to read.
     scene.add(new THREE.HemisphereLight("#ffffff", "#52734b", 2));
     const sunlight = new THREE.DirectionalLight("#ffffff", 2.5);
     sunlight.position.set(-12, 20, 10);
     scene.add(sunlight);
 
-    // A broad sea plane surrounds the small grassy island.
     const sea = new THREE.Mesh(
       new THREE.PlaneGeometry(200, 200),
       new THREE.MeshStandardMaterial({ color: "#267fa5", roughness: 0.9 })
@@ -40,7 +40,6 @@ if (container) {
     island.position.y = 0;
     scene.add(island);
 
-    // Low-poly hills made from cones, with tree placeholders around them.
     function addHill(x, z, radius, height, color) {
       const hill = new THREE.Mesh(
         new THREE.ConeGeometry(radius, height, 8),
@@ -72,7 +71,6 @@ if (container) {
 
     [[-11, 3], [-9, 8], [10, 3], [12, -1], [1, 11]].forEach(([x, z]) => addTree(x, z));
 
-    // Fisherman placeholder: a body, head, hat, and two legs grouped as one character.
     const fisherman = new THREE.Group();
     const clothes = new THREE.MeshStandardMaterial({ color: "#c47732", roughness: 0.8 });
     const skin = new THREE.MeshStandardMaterial({ color: "#e4b58a", roughness: 0.8 });
@@ -86,7 +84,10 @@ if (container) {
     head.position.y = 1.9;
     fisherman.add(head);
 
-    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.16, 12), new THREE.MeshStandardMaterial({ color: "#59442c" }));
+    const hat = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.34, 0.16, 12),
+      new THREE.MeshStandardMaterial({ color: "#59442c" })
+    );
     hat.position.y = 2.2;
     fisherman.add(hat);
 
@@ -98,6 +99,39 @@ if (container) {
 
     fisherman.position.set(0, 0, 7);
     scene.add(fisherman);
+
+    const pressedKeys = new Set();
+    const movementKeys = new Set([
+      "KeyW", "KeyA", "KeyS", "KeyD",
+      "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"
+    ]);
+
+    function isMovementKey(event) {
+      return movementKeys.has(event.code);
+    }
+
+    renderer.domElement.addEventListener("keydown", (event) => {
+      if (!isMovementKey(event)) return;
+      event.preventDefault();
+      pressedKeys.add(event.code);
+    });
+
+    window.addEventListener("keyup", (event) => {
+      pressedKeys.delete(event.code);
+    });
+
+    window.addEventListener("blur", () => {
+      pressedKeys.clear();
+    });
+
+    renderer.domElement.addEventListener("click", () => {
+      renderer.domElement.focus();
+    });
+
+    const movementDirection = new THREE.Vector3();
+    const cameraTarget = new THREE.Vector3();
+    const characterLookTarget = new THREE.Vector3();
+    const clock = new THREE.Clock();
 
     function resizeScene() {
       const width = container.clientWidth;
@@ -114,12 +148,47 @@ if (container) {
     resizeScene();
 
     function render() {
-      renderer.render(scene, camera);
       requestAnimationFrame(render);
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const left = pressedKeys.has("KeyA") || pressedKeys.has("ArrowLeft");
+      const right = pressedKeys.has("KeyD") || pressedKeys.has("ArrowRight");
+      const forward = pressedKeys.has("KeyW") || pressedKeys.has("ArrowUp");
+      const backward = pressedKeys.has("KeyS") || pressedKeys.has("ArrowDown");
+
+      movementDirection.set(
+        Number(right) - Number(left),
+        0,
+        Number(backward) - Number(forward)
+      );
+
+      if (movementDirection.lengthSq() > 0) {
+        movementDirection.normalize();
+        fisherman.position.addScaledVector(movementDirection, 5 * delta);
+        fisherman.rotation.y = Math.atan2(movementDirection.x, movementDirection.z);
+
+        const distanceFromCentre = Math.hypot(fisherman.position.x, fisherman.position.z);
+        if (distanceFromCentre > 15.5) {
+          fisherman.position.x *= 15.5 / distanceFromCentre;
+          fisherman.position.z *= 15.5 / distanceFromCentre;
+        }
+      }
+
+      cameraTarget.set(fisherman.position.x, fisherman.position.y + 7, fisherman.position.z + 13);
+      camera.position.lerp(cameraTarget, 1 - Math.exp(-5 * delta));
+
+      characterLookTarget.set(
+        fisherman.position.x,
+        fisherman.position.y + 1,
+        fisherman.position.z
+      );
+      camera.lookAt(characterLookTarget);
+
+      renderer.render(scene, camera);
     }
 
     render();
-    if (status) status.textContent = "Island and fisherman placeholders added. Keyboard movement is the next step.";
+    if (status) status.textContent = "Island and fisherman ready. Click the game, then use WASD or arrow keys to move.";
   } catch (error) {
     console.error("Could not start the Saltyre 3D scene:", error);
     if (status) {
