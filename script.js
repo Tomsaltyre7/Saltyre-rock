@@ -2,13 +2,14 @@
 document.addEventListener("DOMContentLoaded", () => {
   console.log("Welcome to Saltyre Rock!");
 
-  const placesCarousel = document.querySelector(".places-carousel");
+  function setupCarousel(carousel) {
+    const slides = Array.from(carousel.querySelectorAll(".places-slide"));
+    const previousButton = carousel.querySelector("[data-slide-previous]");
+    const nextButton = carousel.querySelector("[data-slide-next]");
+    const toggleButton = carousel.querySelector("[data-slide-toggle]");
 
-  if (placesCarousel) {
-    const slides = Array.from(placesCarousel.querySelectorAll(".places-slide"));
-    const previousButton = placesCarousel.querySelector("[data-slide-previous]");
-    const nextButton = placesCarousel.querySelector("[data-slide-next]");
-    const toggleButton = placesCarousel.querySelector("[data-slide-toggle]");
+    if (!slides.length || !previousButton || !nextButton || !toggleButton) return;
+
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let currentSlide = 0;
     let isPaused = prefersReducedMotion;
@@ -27,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function startAutoplay() {
       window.clearInterval(autoplayTimer);
       if (isPaused || document.hidden) return;
+
       autoplayTimer = window.setInterval(() => {
         currentSlide = (currentSlide + 1) % slides.length;
         updateSlide();
@@ -61,6 +63,8 @@ document.addEventListener("DOMContentLoaded", () => {
     updateToggleButton();
     startAutoplay();
   }
+
+  document.querySelectorAll(".places-carousel").forEach(setupCarousel);
 
   const mapOpenButton = document.querySelector("#map-open");
   const mapDialog = document.querySelector("#map-dialog");
@@ -99,7 +103,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function addThunder(audioContext, noiseBuffer, startTime, intensity) {
-      // Softly layered low-frequency noise makes a rolling, distant thunder rumble.
       const rumble = audioContext.createBufferSource();
       const rumbleFilter = audioContext.createBiquadFilter();
       const rumbleEnvelope = audioContext.createGain();
@@ -117,7 +120,6 @@ document.addEventListener("DOMContentLoaded", () => {
       rumbleEnvelope.connect(audioContext.destination);
       rumble.start(startTime, Math.random() * 4, 4.6);
 
-      // A low sine undertone reinforces the rolling thunder without any sharp crackle.
       const lowTone = audioContext.createOscillator();
       const toneEnvelope = audioContext.createGain();
       lowTone.type = "sine";
@@ -145,7 +147,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const startTime = stormAudioContext.currentTime + 0.08;
         const noiseBuffer = createNoiseBuffer(stormAudioContext, 9.5);
 
-        // Filtered noise swells in several washes to suggest waves breaking on shore.
         const surf = stormAudioContext.createBufferSource();
         const surfFilter = stormAudioContext.createBiquadFilter();
         const surfEnvelope = stormAudioContext.createGain();
@@ -188,7 +189,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let audioContext;
 
   function ringBell(startTime) {
-    // Several slightly inharmonic partials create the shimmer of a real bell.
     const partials = [
       { ratio: 1, volume: 0.34, decay: 4.2 },
       { ratio: 2.01, volume: 0.2, decay: 2.8 },
@@ -226,7 +226,6 @@ document.addEventListener("DOMContentLoaded", () => {
       await audioContext.resume();
 
       const firstStrike = audioContext.currentTime + 0.08;
-      // Five measured tolls, with overlapping resonance between strikes.
       for (let toll = 0; toll < 5; toll += 1) {
         ringBell(firstStrike + toll * 1.8);
       }
@@ -242,64 +241,4 @@ document.addEventListener("DOMContentLoaded", () => {
       bellButton.disabled = false;
     }, 5 * 1800 + 4200);
   });
-
-  // The Pentracentum carousel shares the places slideshow styling and controls.
-  const pentracentumCarousel = document.querySelector(".pentracentum-carousel");
-  if (pentracentumCarousel) {
-    const slides = Array.from(pentracentumCarousel.querySelectorAll(".places-slide"));
-    const previousButton = pentracentumCarousel.querySelector("[data-slide-previous]");
-    const nextButton = pentracentumCarousel.querySelector("[data-slide-next]");
-    const toggleButton = pentracentumCarousel.querySelector("[data-slide-toggle]");
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let currentSlide = 0;
-    let isPaused = prefersReducedMotion;
-    let autoplayTimer;
-
-    function updateSlide() {
-      slides.forEach((slide, index) => {
-        const position = (index - currentSlide + slides.length) % slides.length;
-        slide.classList.toggle("is-active", position === 0);
-        slide.classList.toggle("is-next", position === 1);
-        slide.classList.toggle("is-back", position > 1);
-        slide.setAttribute("aria-hidden", String(position !== 0));
-      });
-    }
-
-    function startAutoplay() {
-      window.clearInterval(autoplayTimer);
-      if (isPaused || document.hidden) return;
-      autoplayTimer = window.setInterval(() => {
-        currentSlide = (currentSlide + 1) % slides.length;
-        updateSlide();
-      }, 4000);
-    }
-
-    function updateToggleButton() {
-      toggleButton.textContent = isPaused ? "Play slideshow" : "Pause slideshow";
-      toggleButton.setAttribute("aria-pressed", String(isPaused));
-    }
-
-    previousButton.addEventListener("click", () => {
-      currentSlide = (currentSlide - 1 + slides.length) % slides.length;
-      updateSlide();
-      startAutoplay();
-    });
-
-    nextButton.addEventListener("click", () => {
-      currentSlide = (currentSlide + 1) % slides.length;
-      updateSlide();
-      startAutoplay();
-    });
-
-    toggleButton.addEventListener("click", () => {
-      isPaused = !isPaused;
-      updateToggleButton();
-      startAutoplay();
-    });
-
-    document.addEventListener("visibilitychange", startAutoplay);
-    updateSlide();
-    updateToggleButton();
-    startAutoplay();
-  }
 });
