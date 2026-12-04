@@ -20,7 +20,7 @@ if (container) {
     stylesheet.href = "game.css";
     document.head.appendChild(stylesheet);
     const instructions = document.querySelector(".game-instructions");
-    if (instructions) instructions.textContent = "Click the game, then use WASD or arrow keys to move. Press I for inventory; select items with arrows and press E to equip tools. With the fishing rod equipped, fish at the shore: press E at a bite, then tap E seven times before the fish escapes. With the wood-axe equipped, tap E to swing. Walk to the chest and press O; use arrows, Z to transfer a fish, and O to close.";
+    if (instructions) instructions.textContent = "Click the game, then use WASD or arrow keys to move. Press I for your pack; select items with arrows and press E to equip tools. With the fishing rod equipped, fish at the shore: press E at a bite, then tap E seven times before the fish escapes. With the wood-axe equipped, tap E to swing. Walk to the chest and press O; use arrows, Z to transfer a fish, and O to close.";
 
     scene.add(new THREE.HemisphereLight("#ffffff", "#52734b", 2));
     const sunlight = new THREE.DirectionalLight("#ffffff", 2.5);
@@ -72,20 +72,21 @@ if (container) {
     const hud = document.createElement("div"); hud.className = "game-hud";
     const inventoryButton = document.createElement("button");
     inventoryButton.type = "button"; inventoryButton.className = "game-inventory-toggle";
-    inventoryButton.textContent = "Inventory: 0 fish (I)"; inventoryButton.setAttribute("aria-expanded", "false");
+    inventoryButton.textContent = "Pack: (press I)"; inventoryButton.setAttribute("aria-expanded", "false");
     const inventoryPanel = document.createElement("section");
     inventoryPanel.className = "game-inventory-panel"; inventoryPanel.hidden = true;
-    inventoryPanel.setAttribute("aria-label", "Character inventory");
+    inventoryPanel.setAttribute("aria-label", "Character pack");
     inventoryPanel.style.cssText = "grid-template-columns:repeat(2,minmax(9rem,1fr));gap:1rem;min-width:min(24rem,calc(100vw - 3rem));";
-    const fishSection = document.createElement("section"); fishSection.setAttribute("aria-label", "Your fish");
-    const inventoryTitle = document.createElement("h4"); inventoryTitle.textContent = "Your fish";
-    const inventoryList = document.createElement("div"); inventoryList.className = "game-inventory-list"; inventoryList.style.cssText = "padding:0;list-style:none;";
-    fishSection.append(inventoryTitle, inventoryList);
+    const foodSection = document.createElement("section"); foodSection.setAttribute("aria-label", "Food");
+    const foodTitle = document.createElement("h4"); foodTitle.textContent = "Food";
+    const foodList = document.createElement("div"); foodList.className = "game-inventory-list"; foodList.style.cssText = "padding:0;list-style:none;";
+    foodSection.append(foodTitle, foodList);
     const equipmentSection = document.createElement("section"); equipmentSection.setAttribute("aria-label", "Equipment");
     const equipmentTitle = document.createElement("h4"); equipmentTitle.textContent = "Equipment";
     const equipmentList = document.createElement("div"); equipmentList.className = "game-inventory-list"; equipmentList.style.cssText = "padding:0;list-style:none;";
     equipmentSection.append(equipmentTitle, equipmentList);
-    inventoryPanel.append(fishSection, equipmentSection);
+    // Equipment stays on the left; Food appears on the right.
+    inventoryPanel.append(equipmentSection, foodSection);
 
     const chestPanel = document.createElement("section"); chestPanel.className = "game-chest-screen"; chestPanel.hidden = true;
     chestPanel.setAttribute("aria-label", "Treasure chest inventory screen");
@@ -115,7 +116,7 @@ if (container) {
     function renderSelectableList(element, items, column) {
       element.replaceChildren();
       if (!items.length && column === 0) {
-        const empty = document.createElement("div"); empty.textContent = "No fish yet"; empty.style.padding = "0.5rem"; element.appendChild(empty); return;
+        const empty = document.createElement("div"); empty.textContent = "No food yet"; empty.style.padding = "0.5rem"; element.appendChild(empty); return;
       }
       items.forEach((item, index) => {
         const row = document.createElement("div"); row.className = "game-chest-item";
@@ -127,20 +128,20 @@ if (container) {
       });
     }
     function updateInventoryPanel() {
-      inventoryButton.textContent = `Inventory: ${fishInventory.length} fish (I)`;
-      const fishItems = inventoryItems(0), equipmentItems = inventoryItems(1);
-      if (selectedInventoryColumn === 0 && selectedInventoryRow >= fishItems.length && equipmentItems.length) {
+      const foodItems = inventoryItems(0), equipmentItems = inventoryItems(1);
+      if (selectedInventoryColumn === 0 && selectedInventoryRow >= foodItems.length && equipmentItems.length) {
         selectedInventoryColumn = 1; selectedInventoryRow = 0;
       }
-      renderSelectableList(inventoryList, fishItems, 0); renderSelectableList(equipmentList, equipmentItems, 1);
+      // Selection column 0 is Food (right); column 1 is Equipment (left).
+      renderSelectableList(equipmentList, equipmentItems, 1); renderSelectableList(foodList, foodItems, 0);
     }
     function setInventoryOpen(open) {
       inventoryOpen = open; inventoryPanel.hidden = !open; inventoryPanel.style.display = open ? "grid" : "none";
       inventoryButton.setAttribute("aria-expanded", String(open));
       if (open) {
-        const fishCount = inventoryItems(0).length;
-        selectedInventoryColumn = fishCount ? 0 : 1; selectedInventoryRow = 0;
-        updateInventoryPanel(); setGameStatus("Inventory open. Select an item with the arrows; press E to equip a tool, I to close.");
+        const foodCount = inventoryItems(0).length;
+        selectedInventoryColumn = foodCount ? 0 : 1; selectedInventoryRow = 0;
+        updateInventoryPanel(); setGameStatus("Pack open. Select an item with the arrows; press E to equip a tool, I to close.");
       }
     }
     function toggleInventory() { if (chestOpen) return; setInventoryOpen(!inventoryOpen); }
@@ -174,7 +175,7 @@ if (container) {
       const fish = fishTypes[selectedChestRow[selectedChestSide]], index = source.indexOf(fish);
       if (index === -1) { setGameStatus(`There is no ${fish} on this side to move.`); return; }
       source.splice(index, 1); destination.push(fish); updateChestScreen();
-      setGameStatus(`${fish} moved ${selectedChestSide === 0 ? "to the chest" : "to your inventory"}.`);
+      setGameStatus(`${fish} moved ${selectedChestSide === 0 ? "to the chest" : "to your pack"}.`);
     }
     function equipSelectedItem() {
       if (selectedInventoryColumn !== 1) { setGameStatus("Select a tool in Equipment to equip it."); return; }
@@ -243,7 +244,7 @@ if (container) {
       fish.position.copy(fishStart); fish.rotation.y = Math.atan2(direction.y, -direction.x); fish.scale.setScalar(0.82); scene.add(fish); return fish;
     }
     function setFishOpacity(object, opacity) {
-      object.traverse((child) => { if (!child.material) return; const materials = Array.isArray(child.material) ? child.material : [child.material]; materials.forEach((material) => { material.opacity = opacity; material.transparent = true; }); });
+      object.traverse((child) => { if (!child.material) return; const materials = Array.isArray(child.material) ? child.material : [child.material]; materials.forEach((material) => { material.opacity = opacity; }); });
     }
     function resetFishing(message) {
       fishingState = "idle"; biteTimer = 0; reelTimeRemaining = 0; reelPresses = 0; fishIsElusive = false;
@@ -259,7 +260,7 @@ if (container) {
     }
     function reelOnce() {
       reelPresses += 1;
-      if (reelPresses >= REEL_PRESSES_TO_LAND) { landingFish = createLandedFish(); landingTimer = 0; fishingState = "landing"; setGameStatus(`You hooked a ${caughtFishName}! Watch it land on the beach…`); }
+      if (reelPresses >= REEL_PRESSES_TO_LAND) { landingFish = createLandedFish(); landingTimer = 0; fishingState = "landing"; setGameStatus(`You hooked a ${caughtFishName}! Watch it land on the shore.`); }
       else setGameStatus(`${fishIsElusive ? "Slippery fish!" : "Reeling…"} ${reelPresses}/${REEL_PRESSES_TO_LAND} — tap E!`);
     }
     function handleKeyDown(event) {
@@ -314,7 +315,7 @@ if (container) {
     function updateFishing(delta, time) {
       if (fishingState === "waiting") {
         biteTimer -= delta;
-        if (biteTimer <= 0) { fishingState = "bite"; biteTimer = BITE_WINDOW_SECONDS; caughtFishName = fishTypes[Math.floor(Math.random() * fishTypes.length)]; setGameStatus(`A ${caughtFishName} has bitten! Press E within 2.5 seconds!`); }
+        if (biteTimer <= 0) { fishingState = "bite"; biteTimer = BITE_WINDOW_SECONDS; caughtFishName = fishTypes[Math.floor(Math.random() * fishTypes.length)]; setGameStatus(`A ${caughtFishName} is biting! Press E to hook it.`); }
       } else if (fishingState === "bite") {
         biteTimer -= delta; if (biteTimer <= 0) resetFishing(`The ${caughtFishName} got away. Cast again and be quicker!`);
       } else if (fishingState === "reeling") {
@@ -328,12 +329,12 @@ if (container) {
           landingFish.position.y = THREE.MathUtils.lerp(fishStart.y, fishLanding.y, eased) + Math.sin(p * Math.PI) * 1.2;
           landingFish.rotation.z = Math.sin(p * Math.PI * 2) * 0.22;
         } else if (landingTimer < flight + flop) {
-          const t = landingTimer - flight; landingFish.position.copy(fishLanding); landingFish.position.y += 0.03 + Math.abs(Math.sin(t * 14)) * 0.22; landingFish.rotation.z = Math.sin(t * 14) * 0.3;
+          const t = landingTimer - flight; landingFish.position.copy(fishLanding); landingFish.position.y += 0.03 + Math.abs(Math.sin(t * 14)) * 0.22; landingFish.rotation.z = Math.sin(t * 14) * 0.32;
         } else if (landingTimer < flight + flop + fade) {
           const p = (landingTimer - flight - flop) / fade; landingFish.position.copy(fishLanding); landingFish.position.y += p * 0.25; landingFish.scale.setScalar(0.82 * (1 - p)); setFishOpacity(landingFish, 1 - p);
         } else {
           scene.remove(landingFish); landingFish = null; fishInventory.push(caughtFishName); updateInventoryPanel();
-          if (chestOpen) updateChestScreen(); resetFishing(`You landed a ${caughtFishName}! It has been added to your inventory.`);
+          if (chestOpen) updateChestScreen(); resetFishing(`You landed a ${caughtFishName}! It has been added to your pack.`);
         }
       }
       if (axeSwingTimer > 0) {
@@ -367,7 +368,7 @@ if (container) {
       camera.position.lerp(cameraTarget, 1 - Math.exp(-5 * delta)); characterLookTarget.set(fisherman.position.x, fisherman.position.y + 1, fisherman.position.z);
       camera.lookAt(characterLookTarget); renderer.render(scene, camera);
     }
-    render(); setGameStatus("Explore the island. Equip the fishing rod or wood-axe from inventory with I.");
+    render(); setGameStatus("Explore the island. Open your pack with I to equip the fishing rod or wood-axe.");
   } catch (error) {
     console.error("Could not start the Saltyre 3D scene:", error);
     if (status) status.textContent = "The 3D scene could not start in this browser. Check WebGL support and reload the page.";
