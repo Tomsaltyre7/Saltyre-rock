@@ -63,6 +63,152 @@ h2 {
   font-size: clamp(1.125rem, 4vw, 1.875rem);
 }
 
+.operation-subtitle {
+  max-width: 52rem;
+  margin: 1rem auto 1.5rem;
+  padding: 1rem;
+  border: 3px solid #3157a4;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #f8f2e7, #dceeff);
+  box-shadow: 0 5px 16px rgb(49 87 164 / 25%);
+  line-height: 1.5;
+}
+
+.operation-label {
+  display: inline-block;
+  margin-right: 0.15em;
+  color: #c62828;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 80%), 0 2px 4px rgb(198 40 40 / 20%);
+}
+
+.operation-title {
+  display: inline-block;
+  margin: 0.2em 0;
+  padding: 0.12em 0.45em;
+  border-radius: 0.35em;
+  background: linear-gradient(110deg, #244caa, #7654d6);
+  box-shadow: 0 3px 10px rgb(70 55 150 / 35%);
+  color: #fff;
+  font-size: 1.12em;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+}
+
+.island-description {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.75rem auto;
+  padding: 0.5rem 1rem;
+  background-color: antiquewhite;
+  font-size: clamp(0.95rem, 2.5vw, 1.125rem);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.castle-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem auto;
+  padding: 0.5rem;
+  border: 8px solid #4986e7;
+  animation: castle-frame-colors 8s ease-in-out infinite alternate;
+}
+
+.places-carousel {
+  width: min(100%, 28rem);
+  margin: 1rem auto 1.5rem;
+}
+
+.places-stack {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  isolation: isolate;
+}
+
+.places-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: transform 450ms ease;
+}
+
+.places-slide.is-active {
+  z-index: 3;
+  transform: translate(0, 0);
+}
+
+.places-slide.is-next {
+  z-index: 2;
+  transform: translate(0, 0);
+}
+
+.places-slide.is-back {
+  z-index: 1;
+  transform: translate(0, 0);
+}
+
+.places-slide[aria-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.places-slide .castle-image {
+  width: 100%;
+  height: calc(100% - 3.4rem);
+  max-width: none;
+  margin: 0;
+  object-fit: contain;
+}
+
+.places-caption {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.4rem;
+  margin: 0;
+  padding: 0.35rem;
+  background: transparent;
+  text-align: center;
+}
+
+.places-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.places-control {
+  padding: 0.55rem 0.8rem;
+  border: 2px solid #3157a4;
+  border-radius: 0.4rem;
+  background: antiquewhite;
+  color: #000;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.places-control:hover,
+.places-control:focus-visible {
+  background: #fff;
+  text-decoration: underline;
+}
+
 .farm-forest-title,
 .places-title {
   width: 100%;
@@ -88,4 +234,338 @@ h2 {
   margin: 0 auto 1.5rem;
   padding: 0;
   border: 0;
+}
+
+.flandoosh-title {
+  width: fit-content;
+  margin: 1rem auto 0.5rem;
+  padding: 0.35rem 0.75rem;
+  background-color: lightgray;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+.flandoosh-image {
+  display: block;
+  width: 12rem;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 1rem;
+}
+
+.flandoosh-caption {
+  background-color: lightblue;
+}
+
+.kraizen-promo {
+  width: 100%;
+  margin: 1rem auto;
+  text-align: center;
+}
+
+.kraizen-promo-title {
+  width: fit-content;
+  max-width: 90%;
+  margin: 0 auto 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #000;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-shadow: none;
+}
+
+.kraizen-promo-image {
+  display: block;
+  width: 16rem;
+  max-width: 90%;
+  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  border: 4px solid #4986e7;
+}
+
+.kraizen-promo-caption {
+  width: fit-content;
+  max-width: 90%;
+  margin: 0.5rem auto 0;
+  padding: 0.25rem;
+  background: transparent;
+  color: #000;
+  text-align: center;
+}
+
+.church-bell {
+  width: 100%;
+  margin: 1rem auto;
+  text-align: center;
+}
+
+.church-bell h3 {
+  width: fit-content;
+  margin: 0 auto 0.5rem;
+  padding: 0.35rem 0.75rem;
+  background-color: lightgray;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+.church-bell-caption {
+  width: fit-content;
+  max-width: 90%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.church-bell-description {
+  margin: 0 auto 0.5rem;
+  padding: 0.25rem;
+  background: transparent;
+  text-align: center;
+}
+
+.church-bell-image {
+  display: block;
+  width: 12rem;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: 4px solid #4986e7;
+}
+
+.church-bell-button {
+  display: block;
+  margin: 0.75rem auto 0;
+  padding: 0.65rem 1rem;
+  border: 2px solid #000;
+  border-radius: 0.4rem;
+  background-color: antiquewhite;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.landing-house {
+  width: 100%;
+  margin: 1rem auto;
+  text-align: center;
+}
+
+.landing-house-image-wrap {
+  position: relative;
+  width: 12rem;
+  max-width: 90%;
+  margin: 0 auto;
+}
+
+.landing-house-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 4px solid #4986e7;
+}
+
+.landing-house-title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: 90%;
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  transform: translate(-50%, -50%);
+  background: rgb(0 0 0 / 62%);
+  color: #fff;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+.landing-house-button {
+  max-width: 90%;
+}
+
+@keyframes castle-frame-colors {
+  0% {
+    border-color: #2589e8;
+    box-shadow: 0 0 12px #2589e8;
+  }
+  50% {
+    border-color: #7654d6;
+    box-shadow: 0 0 18px #7654d6;
+  }
+  100% {
+    border-color: #b05ce6;
+    box-shadow: 0 0 12px #b05ce6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .castle-image,
+  .map-page-image {
+    animation: none;
+    border-color: #7654d6;
+    box-shadow: 0 0 12px #7654d6;
+  }
+
+  .places-slide {
+    transition: none;
+  }
+}
+
+.welcome-message {
+  max-width: 52rem;
+  margin: 0 auto 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: antiquewhite;
+  color: #000;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.beach-photos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.beach-photos img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.enter-link {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.enter-button {
+  display: inline-block;
+  padding: 0.8rem 1.4rem;
+  border: 2px solid #000;
+  border-radius: 0.4rem;
+  background-color: antiquewhite;
+  color: #000;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.enter-button:hover,
+.enter-button:focus-visible {
+  background-color: #fff;
+  text-decoration: underline;
+}
+
+p {
+  padding: 1rem;
+}
+
+a.email {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: clamp(1.5rem, 5vw, 3rem);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.map-address {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.75rem auto 0;
+  padding: 0.6rem;
+  color: #000;
+  background: transparent;
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  font-style: normal;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.address-map-layout {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.map-page-image-area {
+  width: min(100%, 55rem);
+  margin: 0 auto;
+}
+
+.map-page-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 75vh;
+  height: auto;
+  margin: 0 auto;
+  padding: 0.35rem;
+  border: 6px solid #4986e7;
+  object-fit: contain;
+  animation: castle-frame-colors 8s ease-in-out infinite alternate;
+}
+
+.map-page-image-area .enter-link {
+  margin: 0.75rem 0 0;
+}
+
+.address-page header h1 {
+  background: transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 0.5rem;
+  }
+
+  h1 {
+    gap: 0.25rem;
+    padding: 0.4rem;
+  }
+
+  .banner-heading {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  .castle-image {
+    border-width: 6px;
+    padding: 0.25rem;
+  }
+
+  .kraizen-promo-image {
+    border-width: 4px;
+    padding: 0;
+  }
+
+  .church-bell-image,
+  .landing-house-image-wrap {
+    width: 10rem;
+  }
+
+  .map-page-image {
+    max-height: 68vh;
+  }
 }
