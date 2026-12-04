@@ -20,7 +20,7 @@ if (container) {
     stylesheet.href = "game.css";
     document.head.appendChild(stylesheet);
     const instructions = document.querySelector(".game-instructions");
-    if (instructions) instructions.textContent = "Click the game, then use WASD or arrow keys to move. Press I for your pack; select items with arrows and press E to equip tools. With the fishing rod equipped, fish at the shore: press E at a bite, then tap E seven times before the fish escapes. With the wood-axe equipped, tap E to swing. Walk to the chest and press O; use arrows, Z to transfer a fish, and O to close.";
+    if (instructions) instructions.textContent = "Click the game, then use WASD or arrow keys to move. Press I for your pack; select items with arrows and press E to equip tools. With the fishing rod equipped, fish at the shore: press E at a bite, then tap E seven times before the fish escapes. With the wood-axe equipped, tap E to swing. Walk to the chest and press O; use arrows, Z to transfer food or equipment, and O to close.";
 
     scene.add(new THREE.HemisphereLight("#ffffff", "#52734b", 2));
     const sunlight = new THREE.DirectionalLight("#ffffff", 2.5);
@@ -47,7 +47,6 @@ if (container) {
     }
     [[-11, 3], [-9, 8], [10, 3], [12, -1], [1, 11], [-5.5, -31], [5.4, -35]].forEach(([x, z]) => addTree(x, z));
 
-    // Treasure chest and its existing two-sided fish storage.
     const chestX = 4.2, chestZ = -23.8;
     const chest = new THREE.Group();
     const wood = new THREE.MeshStandardMaterial({ color: "#75451f", roughness: 0.88 });
@@ -67,7 +66,8 @@ if (container) {
 
     const fishTypes = ["Silver mackerel", "Bluefin sardine", "Rockpool wrasse"];
     const fishInventory = [], chestInventory = [];
-    const equipment = ["Wood-axe", "Fishing rod"];
+    const sackEquipment = ["Wood-axe", "Fishing rod"];
+    const chestEquipment = [];
     let equippedItem = "Wood-axe";
     const hud = document.createElement("div"); hud.className = "game-hud";
     const inventoryButton = document.createElement("button");
@@ -85,31 +85,32 @@ if (container) {
     const equipmentTitle = document.createElement("h4"); equipmentTitle.textContent = "Equipment";
     const equipmentList = document.createElement("div"); equipmentList.className = "game-inventory-list"; equipmentList.style.cssText = "padding:0;list-style:none;";
     equipmentSection.append(equipmentTitle, equipmentList);
-    // Equipment stays on the left; Food appears on the right.
     inventoryPanel.append(equipmentSection, foodSection);
 
     const chestPanel = document.createElement("section"); chestPanel.className = "game-chest-screen"; chestPanel.hidden = true;
-    chestPanel.setAttribute("aria-label", "Treasure chest inventory screen");
-    const chestScreenTitle = document.createElement("h3"); chestScreenTitle.className = "game-chest-screen-title"; chestScreenTitle.textContent = "Treasure chest";
+    chestPanel.setAttribute("aria-label", "Sack and chest inventory screen");
+    const chestScreenTitle = document.createElement("h3"); chestScreenTitle.className = "game-chest-screen-title"; chestScreenTitle.textContent = "Storage";
     const chestColumns = document.createElement("div"); chestColumns.className = "game-chest-columns";
-    const playerColumn = document.createElement("section"); playerColumn.className = "game-chest-column"; playerColumn.setAttribute("aria-label", "Character inventory");
-    const playerTitle = document.createElement("h4"); playerTitle.textContent = "Character inventory";
-    const playerRows = document.createElement("div"); playerRows.className = "game-chest-rows";
-    const chestColumn = document.createElement("section"); chestColumn.className = "game-chest-column"; chestColumn.setAttribute("aria-label", "Treasure chest inventory");
-    const chestTitle = document.createElement("h4"); chestTitle.textContent = "T. chest inventory";
+    const sackColumn = document.createElement("section"); sackColumn.className = "game-chest-column"; sackColumn.setAttribute("aria-label", "Sack");
+    const sackTitle = document.createElement("h4"); sackTitle.textContent = "Sack";
+    const sackRows = document.createElement("div"); sackRows.className = "game-chest-rows";
+    const chestColumn = document.createElement("section"); chestColumn.className = "game-chest-column"; chestColumn.setAttribute("aria-label", "Chest");
+    const chestTitle = document.createElement("h4"); chestTitle.textContent = "Chest";
     const chestRows = document.createElement("div"); chestRows.className = "game-chest-rows";
-    playerColumn.append(playerTitle, playerRows); chestColumn.append(chestTitle, chestRows); chestColumns.append(playerColumn, chestColumn);
+    sackColumn.append(sackTitle, sackRows); chestColumn.append(chestTitle, chestRows); chestColumns.append(sackColumn, chestColumn);
     const chestControls = document.createElement("p"); chestControls.className = "game-chest-controls";
-    chestControls.textContent = "↑/↓ or W/S: select fish · ←/→ or A/D: change side · Z: move one fish · O: close";
+    chestControls.textContent = "↑/↓ or W/S: select item · ←/→ or A/D: change side · Z: transfer item · O: close";
     chestPanel.append(chestScreenTitle, chestColumns, chestControls); hud.append(inventoryButton, inventoryPanel, chestPanel); container.appendChild(hud);
 
     let inventoryOpen = false, chestOpen = false;
     let selectedInventoryColumn = 0, selectedInventoryRow = 0;
-    let selectedChestSide = 0; const selectedChestRow = [0, 0];
+    let selectedChestSide = 0;
+    let selectedChestCategory = 0;
+    let selectedChestRow = [0, 0];
     function setGameStatus(message) { if (status) status.textContent = message; }
     function countFish(list, type) { return list.filter((fish) => fish === type).length; }
     function inventoryItems(column) {
-      if (column === 1) return equipment;
+      if (column === 1) return sackEquipment;
       const counts = new Map(); fishInventory.forEach((fish) => counts.set(fish, (counts.get(fish) || 0) + 1));
       return [...counts].map(([name, count]) => ({ name, count }));
     }
@@ -132,7 +133,6 @@ if (container) {
       if (selectedInventoryColumn === 0 && selectedInventoryRow >= foodItems.length && equipmentItems.length) {
         selectedInventoryColumn = 1; selectedInventoryRow = 0;
       }
-      // Selection column 0 is Food (right); column 1 is Equipment (left).
       renderSelectableList(equipmentList, equipmentItems, 1); renderSelectableList(foodList, foodItems, 0);
     }
     function setInventoryOpen(open) {
@@ -145,41 +145,109 @@ if (container) {
       }
     }
     function toggleInventory() { if (chestOpen) return; setInventoryOpen(!inventoryOpen); }
-    function renderChestRows(element, inventory, side) {
+
+    function chestSideItems(side) {
+      const fish = side === 0 ? fishInventory : chestInventory;
+      const equipment = side === 0 ? sackEquipment : chestEquipment;
+      const counts = new Map();
+      fish.forEach((name) => counts.set(name, (counts.get(name) || 0) + 1));
+      return {
+        equipment,
+        food: [...counts].map(([name, count]) => ({ name, count, category: "food" }))
+      };
+    }
+
+    function renderStorageSide(element, side) {
       element.replaceChildren();
-      fishTypes.forEach((type, rowIndex) => {
-        const row = document.createElement("div"); row.className = "game-chest-item";
-        if (selectedChestSide === side && selectedChestRow[side] === rowIndex) row.classList.add("is-selected");
-        row.setAttribute("aria-label", `${type}, ${countFish(inventory, type)}`);
-        const name = document.createElement("span"); name.textContent = type;
-        const count = document.createElement("strong"); count.textContent = `× ${countFish(inventory, type)}`;
-        row.append(name, count); element.appendChild(row);
+      const items = chestSideItems(side);
+      const sections = [
+        { title: "Equipment", items: items.equipment },
+        { title: "Food", items: items.food }
+      ];
+
+      sections.forEach((section, categoryIndex) => {
+        const heading = document.createElement("h5");
+        heading.className = "game-chest-section-title";
+        heading.textContent = section.title;
+        element.appendChild(heading);
+
+        if (!section.items.length) {
+          const empty = document.createElement("div");
+          empty.className = "game-chest-empty";
+          empty.textContent = `No ${section.title.toLowerCase()} yet`;
+          element.appendChild(empty);
+          return;
+        }
+
+        section.items.forEach((item, itemIndex) => {
+          const row = document.createElement("div");
+          row.className = "game-chest-item";
+          if (selectedChestSide === side && selectedChestCategory === categoryIndex && selectedChestRow === itemIndex) row.classList.add("is-selected");
+          const label = typeof item === "string" ? item : `${item.name} × ${item.count}`;
+          row.textContent = label;
+          if (typeof item === "string" && item === equippedItem) row.textContent += " · Equipped";
+          row.setAttribute("aria-label", row.textContent);
+          element.appendChild(row);
+        });
       });
     }
+
+    function selectedStorageItem() {
+      const items = chestSideItems(selectedChestSide);
+      const list = selectedChestCategory === 0 ? items.equipment : items.food;
+      return list[selectedChestRow] || null;
+    }
+
     function updateChestScreen() {
-      renderChestRows(playerRows, fishInventory, 0); renderChestRows(chestRows, chestInventory, 1);
-      playerColumn.classList.toggle("is-active-column", selectedChestSide === 0);
-      chestColumn.classList.toggle("is-active-column", selectedChestSide === 1); updateInventoryPanel();
+      renderStorageSide(sackRows, 0); renderStorageSide(chestRows, 1);
+      sackColumn.classList.toggle("is-active-column", selectedChestSide === 0);
+      chestColumn.classList.toggle("is-active-column", selectedChestSide === 1);
+      updateInventoryPanel();
     }
     function openChest() {
       chestOpen = true; chestPanel.hidden = false; inventoryPanel.hidden = true; inventoryOpen = false;
-      inventoryButton.setAttribute("aria-expanded", "false"); selectedChestSide = 0; updateChestScreen();
-      setGameStatus("Chest open. Select a fish and press Z to transfer one.");
+      inventoryButton.setAttribute("aria-expanded", "false"); selectedChestSide = 0; selectedChestCategory = 0; selectedChestRow = 0;
+      updateChestScreen();
+      setGameStatus("Chest open. Select equipment or food and press Z to transfer it.");
     }
-    function closeChest() {
-      chestOpen = false; chestPanel.hidden = true; setGameStatus("Chest closed.");
+    function closeChest() { chestOpen = false; chestPanel.hidden = true; setGameStatus("Chest closed."); }
+
+    function transferSelectedItem() {
+      const source = chestSideItems(selectedChestSide);
+      const list = selectedChestCategory === 0 ? source.equipment : source.food;
+      const item = list[selectedChestRow];
+      if (!item) { setGameStatus("There is no item in this position."); return; }
+
+      if (selectedChestCategory === 0) {
+        const name = item;
+        const sourceEquipment = selectedChestSide === 0 ? sackEquipment : chestEquipment;
+        const destinationEquipment = selectedChestSide === 0 ? chestEquipment : sackEquipment;
+        sourceEquipment.splice(sourceEquipment.indexOf(name), 1); destinationEquipment.push(name);
+        if (equippedItem === name) equippedItem = "";
+        setGameStatus(`${name} moved ${selectedChestSide === 0 ? "to the chest" : "to your sack"}.`);
+      } else {
+        const name = item.name;
+        const sourceFish = selectedChestSide === 0 ? fishInventory : chestInventory;
+        const destinationFish = selectedChestSide === 0 ? chestInventory : fishInventory;
+        const index = sourceFish.indexOf(name);
+        if (index === -1) { setGameStatus(`There is no ${name} on this side to move.`); return; }
+        sourceFish.splice(index, 1); destinationFish.push(name);
+        setGameStatus(`${name} moved ${selectedChestSide === 0 ? "to the chest" : "to your sack"}.`);
+      }
+
+      const remaining = chestSideItems(selectedChestSide)[selectedChestCategory === 0 ? "equipment" : "food"];
+      if (!remaining.length) {
+        selectedChestCategory = selectedChestCategory === 0 ? 1 : 0;
+        selectedChestRow = 0;
+      } else if (selectedChestRow >= remaining.length) {
+        selectedChestRow = remaining.length - 1;
+      }
+      updateChestScreen();
     }
-    function transferSelectedFish() {
-      const source = selectedChestSide === 0 ? fishInventory : chestInventory;
-      const destination = selectedChestSide === 0 ? chestInventory : fishInventory;
-      const fish = fishTypes[selectedChestRow[selectedChestSide]], index = source.indexOf(fish);
-      if (index === -1) { setGameStatus(`There is no ${fish} on this side to move.`); return; }
-      source.splice(index, 1); destination.push(fish); updateChestScreen();
-      setGameStatus(`${fish} moved ${selectedChestSide === 0 ? "to the chest" : "to your pack"}.`);
-    }
+
     function equipSelectedItem() {
       if (selectedInventoryColumn !== 1) { setGameStatus("Select a tool in Equipment to equip it."); return; }
-      const tool = equipment[selectedInventoryRow]; if (!tool) return;
+      const tool = sackEquipment[selectedInventoryRow]; if (!tool) return;
       equippedItem = tool; updateInventoryPanel(); setGameStatus(`${tool} equipped.`);
     }
     inventoryButton.addEventListener("click", toggleInventory);
@@ -265,11 +333,40 @@ if (container) {
     }
     function handleKeyDown(event) {
       if (chestOpen) {
-        if (["ArrowUp", "KeyW"].includes(event.code)) { event.preventDefault(); selectedChestRow[selectedChestSide] = (selectedChestRow[selectedChestSide] + fishTypes.length - 1) % fishTypes.length; updateChestScreen(); }
-        else if (["ArrowDown", "KeyS"].includes(event.code)) { event.preventDefault(); selectedChestRow[selectedChestSide] = (selectedChestRow[selectedChestSide] + 1) % fishTypes.length; updateChestScreen(); }
-        else if (["ArrowLeft", "KeyA"].includes(event.code)) { event.preventDefault(); selectedChestSide = 0; updateChestScreen(); }
-        else if (["ArrowRight", "KeyD"].includes(event.code)) { event.preventDefault(); selectedChestSide = 1; updateChestScreen(); }
-        else if (event.code === "KeyZ" && !event.repeat) { event.preventDefault(); transferSelectedFish(); }
+        if (["ArrowUp", "KeyW"].includes(event.code)) {
+          event.preventDefault();
+          const categories = ["equipment", "food"];
+          let category = selectedChestCategory;
+          let list = chestSideItems(selectedChestSide)[categories[category]];
+          if (selectedChestRow > 0) selectedChestRow -= 1;
+          else {
+            category = (category + categories.length - 1) % categories.length;
+            list = chestSideItems(selectedChestSide)[categories[category]];
+            if (list.length) { selectedChestCategory = category; selectedChestRow = list.length - 1; }
+            else if (category !== selectedChestCategory) {
+              selectedChestCategory = (category + categories.length - 1) % categories.length;
+              list = chestSideItems(selectedChestSide)[categories[selectedChestCategory]];
+              selectedChestRow = list.length ? list.length - 1 : 0;
+            }
+          }
+          updateChestScreen();
+        } else if (["ArrowDown", "KeyS"].includes(event.code)) {
+          event.preventDefault();
+          const categories = ["equipment", "food"];
+          let list = chestSideItems(selectedChestSide)[categories[selectedChestCategory]];
+          if (selectedChestRow < list.length - 1) selectedChestRow += 1;
+          else {
+            let category = (selectedChestCategory + 1) % categories.length;
+            list = chestSideItems(selectedChestSide)[categories[category]];
+            if (list.length) { selectedChestCategory = category; selectedChestRow = 0; }
+          }
+          updateChestScreen();
+        } else if (["ArrowLeft", "KeyA", "ArrowRight", "KeyD"].includes(event.code)) {
+          event.preventDefault(); selectedChestSide = selectedChestSide === 0 ? 1 : 0;
+          const categories = ["equipment", "food"];
+          const list = chestSideItems(selectedChestSide)[categories[selectedChestCategory]];
+          selectedChestRow = Math.min(selectedChestRow, Math.max(0, list.length - 1)); updateChestScreen();
+        } else if (event.code === "KeyZ" && !event.repeat) { event.preventDefault(); transferSelectedItem(); }
         else if (event.code === "KeyO" && !event.repeat) { event.preventDefault(); closeChest(); }
         return;
       }
@@ -288,16 +385,18 @@ if (container) {
       if (movementKeys.has(event.code)) {
         event.preventDefault(); if (["waiting", "bite", "reeling"].includes(fishingState)) resetFishing("You stopped fishing."); pressedKeys.add(event.code); return;
       }
-      if (event.code === "KeyI" && !event.repeat) { event.preventDefault(); setInventoryOpen(true); return; }
+      if (event.code === "KeyI" && !event.repeat) { event.preventEvent(); setInventoryOpen(true); return; }
       if (event.code === "KeyO" && !event.repeat) { event.preventDefault(); if (isNearChest() && fishingState === "idle") openChest(); else setGameStatus("Walk up close to the treasure chest and press O."); return; }
       if (event.code === "KeyE" && !event.repeat) {
         event.preventDefault();
         if (equippedItem === "Wood-axe") {
           if (fishingState === "idle") { axeSwingTimer = 0.26; setGameStatus("You swing the wood-axe!"); }
           else setGameStatus("Finish fishing before swinging your axe.");
-        } else if (fishingState === "idle") castLine();
-        else if (fishingState === "bite") startReeling();
-        else if (fishingState === "reeling") reelOnce();
+        } else if (equippedItem === "Fishing rod") {
+          if (fishingState === "idle") castLine();
+          else if (fishingState === "bite") startReeling();
+          else if (fishingState === "reeling") reelOnce();
+        }
       }
     }
     renderer.domElement.addEventListener("keydown", handleKeyDown);
