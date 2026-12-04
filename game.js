@@ -23,7 +23,7 @@ if (container) {
 
     const instructions = document.querySelector(".game-instructions");
     if (instructions) {
-      instructions.textContent = "Click the game, then use WASD or arrow keys to move. At the shore, press E to fish and hold E after a bite. Walk to the chest and press O. In the chest, use arrows or WASD to select, left/right to switch sides, and Z to move one fish.";
+      instructions.textContent = "Click the game, then use WASD or arrow keys to move. At the shore, press E to cast; when a fish bites, press E within 2.5 seconds. Tap E seven separate times to reel it in before it escapes. Walk to the chest and press O. In the chest, use arrows or WASD to select, left/right to switch sides, and Z to move one fish.";
     }
 
     scene.add(new THREE.HemisphereLight("#ffffff", "#52734b", 2));
@@ -116,7 +116,7 @@ if (container) {
     chest.position.set(chestX, 0, chestZ);
     scene.add(chest);
 
-    // Simple chest UI: two inventories with a keyboard-controlled red selector.
+    // Character and chest fish storage.
     const fishTypes = ["Silver mackerel", "Bluefin sardine", "Rockpool wrasse"];
     const fishInventory = [];
     const chestInventory = [];
@@ -313,8 +313,13 @@ if (container) {
 
     const pressedKeys = new Set();
     const movementKeys = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+    const REEL_PRESSES_TO_LAND = 7;
+    const BITE_WINDOW_SECONDS = 2.5;
     let fishingState = "idle";
     let biteTimer = 0;
+    let reelTimeRemaining = 0;
+    let reelPresses = 0;
+    let fishIsElusive = false;
     let reelAmount = 0;
     let landingFish = null;
     let landingTimer = 0;
@@ -387,6 +392,9 @@ if (container) {
     function resetFishing(message) {
       fishingState = "idle";
       biteTimer = 0;
+      reelTimeRemaining = 0;
+      reelPresses = 0;
+      fishIsElusive = false;
       reelAmount = 0;
       fishingRod.visible = false;
       fishingLine.visible = false;
@@ -407,6 +415,27 @@ if (container) {
       fishingLine.visible = true;
       biteTimer = 2.5 + Math.random() * 2.5;
       setGameStatus("You cast your line. Wait here for a bite…");
+    }
+
+    function startReeling() {
+      fishingState = "reeling";
+      reelPresses = 1;
+      fishIsElusive = Math.random() < 0.3;
+      reelTimeRemaining = fishIsElusive ? 4.5 : 8;
+      const hint = fishIsElusive ? "This one is especially slippery!" : "Keep a steady rhythm.";
+      setGameStatus(`${hint} Reel: ${reelPresses}/${REEL_PRESSES_TO_LAND} — tap E, don't hold it!`);
+    }
+
+    function reelOnce() {
+      reelPresses += 1;
+      if (reelPresses >= REEL_PRESSES_TO_LAND) {
+        landingFish = createLandedFish();
+        landingTimer = 0;
+        fishingState = "landing";
+        setGameStatus(`You hooked a ${caughtFishName}! Watch it land on the beach…`);
+        return;
+      }
+      setGameStatus(`${fishIsElusive ? "Slippery fish!" : "Reeling…"} ${reelPresses}/${REEL_PRESSES_TO_LAND} — tap E!`);
     }
 
     function handleKeyDown(event) {
@@ -451,12 +480,13 @@ if (container) {
       }
       if (event.code === "KeyE") {
         event.preventDefault();
-        pressedKeys.add(event.code);
         if (event.repeat) return;
-        if (fishingState === "idle") castLine();
-        else if (fishingState === "bite") {
-          fishingState = "reeling";
-          setGameStatus("A fish has bitten! Keep holding E to reel it in.");
+        if (fishingState === "idle") {
+          castLine();
+        } else if (fishingState === "bite") {
+          startReeling();
+        } else if (fishingState === "reeling") {
+          reelOnce();
         }
         return;
       }
@@ -469,17 +499,9 @@ if (container) {
     renderer.domElement.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", (event) => {
       pressedKeys.delete(event.code);
-      if (event.code === "KeyE" && fishingState === "reeling") {
-        fishingState = "bite";
-        setGameStatus("The fish is still on the line. Hold E again to continue reeling.");
-      }
     });
     window.addEventListener("blur", () => {
       pressedKeys.clear();
-      if (fishingState === "reeling") {
-        fishingState = "bite";
-        setGameStatus("The fish is still on the line. Hold E again to continue reeling.");
-      }
     });
     renderer.domElement.addEventListener("click", () => renderer.domElement.focus());
 
@@ -507,16 +529,17 @@ if (container) {
         biteTimer -= delta;
         if (biteTimer <= 0) {
           fishingState = "bite";
-          setGameStatus("A fish has bitten! Press and hold E to reel it in.");
-        }
-      } else if (fishingState === "reeling" && pressedKeys.has("KeyE")) {
-        reelAmount = Math.min(1, reelAmount + delta / 1.8);
-        if (reelAmount >= 1) {
+          biteTimer = BITE_WINDOW_SECONDS;
           caughtFishName = fishTypes[Math.floor(Math.random() * fishTypes.length)];
-          landingFish = createLandedFish();
-          landingTimer = 0;
-          fishingState = "landing";
-          setGameStatus(`You caught a ${caughtFishName}! Watch it land on the beach…`);
+          setGameStatus(`A ${caughtFishName} has bitten! Press E within 2.5 seconds!`);
+        }
+      } else if (fishingState === "bite") {
+        biteTimer -= delta;
+        if (biteTimer <= 0) resetFishing(`The ${caughtFishName} got away. Cast again and be quicker!`);
+      } else if (fishingState === "reeling") {
+        reelTimeRemaining -= delta;
+        if (reelTimeRemaining <= 0) {
+          resetFishing(`The ${caughtFishName} slipped off the line! Try another cast.`);
         }
       } else if (fishingState === "landing" && landingFish) {
         landingTimer += delta;
