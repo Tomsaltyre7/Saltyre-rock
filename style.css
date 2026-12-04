@@ -257,6 +257,42 @@ h2 {
   background-color: lightblue;
 }
 
+.game-section {
+  width: min(100%, 60rem);
+  margin: 1rem auto 2rem;
+  text-align: center;
+}
+
+.game-section h3 {
+  margin-bottom: 0.5rem;
+}
+
+.game-instructions,
+.game-status {
+  margin: 0.5rem auto;
+  padding: 0.5rem;
+  background: transparent;
+}
+
+#game-world {
+  width: 100%;
+  height: clamp(20rem, 55vh, 36rem);
+  overflow: hidden;
+  border: 3px solid #3157a4;
+  border-radius: 0.4rem;
+  background: #87ceeb;
+}
+
+#game-world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.game-status[hidden] {
+  display: none;
+}
+
 .kraizen-promo {
   width: 100%;
   margin: 1rem auto;
