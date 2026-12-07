@@ -581,10 +581,9 @@ a.email {
   display: block;
   width: 100%;
   max-width: 100%;
-  max-height: 75vh;
   height: auto;
   margin: 0 auto;
-  padding: 0.35rem;
+  padding: 0;
   border: 6px solid #4986e7;
   object-fit: contain;
   animation: castle-frame-colors 8s ease-in-out infinite alternate;
@@ -626,10 +625,6 @@ a.email {
   .church-bell-image,
   .landing-house-image-wrap {
     width: 10rem;
-  }
-
-  .map-page-image {
-    max-height: 68vh;
   }
 
   .site-navigation {
