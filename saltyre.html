@@ -12,99 +12,131 @@
       <h1 class="banner-heading">
         <img class="site-banner" src="assets/images/saltyrerockbanner.png" alt="Saltyre Rock">
       </h1>
+      <nav class="site-navigation" aria-label="Main navigation">
+        <a href="index.html">Welcome</a>
+        <a href="saltyre.html" aria-current="page">Explore Saltyre</a>
+        <a href="addresspage.html">Island map</a>
+      </nav>
+    </header>
+
+    <main>
       <section class="landing-house" aria-labelledby="landing-house-title">
         <div class="landing-house-image-wrap">
           <img class="landing-house-image" src="assets/images/landinghouse.jpg" alt="Landing House by the shore">
-          <h3 class="landing-house-title" id="landing-house-title">Landing House</h3>
+          <h2 class="landing-house-title" id="landing-house-title">Landing House</h2>
         </div>
         <button class="church-bell-button landing-house-button" id="landing-house-play" type="button">
           Listen to the thunder
         </button>
       </section>
-      <h2 class="places-title">Some of the places to visit on Saltyre Island</h2>
-      <p class="places-description">
-        Discover the splendid scenery of Saltyre Island—a brilliant, fascinating place best explored on foot. Take your time to wander the island and soak up its rich natural beauty.
-      </p>
-      <section class="places-carousel" aria-label="Places to visit on Saltyre Island" aria-roledescription="carousel">
-        <div class="places-stack" aria-live="off">
-          <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
-            <img class="castle-image" src="assets/images/saltyrechalets1.jpg" alt="Chalets at Saltyre">
-            <figcaption class="places-caption">les chalets de mes grands-mères</figcaption>
-          </figure>
-          <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
-            <img class="castle-image" src="assets/images/saltyresea1.jpg" alt="Sea around Saltyre">
-            <figcaption class="places-caption">Times to come</figcaption>
-          </figure>
-          <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true">
-            <img class="castle-image" src="assets/images/Saltyrestream1.jpg" alt="Calm stream at Saltyre">
-            <figcaption class="places-caption">Calm flowing streams</figcaption>
-          </figure>
-        </div>
-        <div class="places-controls" aria-label="Slideshow controls">
-          <button class="places-control" type="button" data-slide-previous>Previous</button>
-          <button class="places-control" type="button" data-slide-toggle aria-pressed="false">Pause slideshow</button>
-          <button class="places-control" type="button" data-slide-next>Next</button>
-        </div>
+
+      <section class="island-introduction" aria-labelledby="island-introduction-title">
+        <h2 id="island-introduction-title">Explore the island</h2>
+        <p>
+          Across Saltyre, seaside walks lead to village pubs, quiet chalets, forest trails,
+          working farms, and the busy port of Pentracentum. Choose a place below, browse the
+          photographs, or listen to the sounds of island life.
+        </p>
+        <nav class="island-contents" aria-label="Island guide contents">
+          <a href="#island-places">Places to visit</a>
+          <a href="#pentracentum">Pentracentum</a>
+          <a href="#fish-farm-forest">Fish, farm and forest</a>
+          <a href="addresspage.html">Island map</a>
+        </nav>
       </section>
-      <h2>Pentracentum, settlement and port</h2>
-      <section class="church-bell" aria-labelledby="church-bell-title">
-        <h3 id="church-bell-title">Church bell</h3>
-        <div class="church-bell-caption">
-          <p class="church-bell-description">Listen to the village bell toll.</p>
-          <img class="church-bell-image" src="assets/images/saltyrechurch.jpg" alt="Church in Saltyre">
-        </div>
-        <button class="church-bell-button" id="church-bell-play" type="button">
-          Play church bell
-        </button>
+
+      <section id="island-places" aria-labelledby="places-title">
+        <h2 class="places-title" id="places-title">Some of the places to visit on Saltyre Island</h2>
+        <p class="places-description">
+          Discover the splendid scenery of Saltyre Island—a brilliant, fascinating place best explored on foot. Take your time to wander the island and soak up its rich natural beauty.
+        </p>
+        <section class="places-carousel" aria-label="Places to visit on Saltyre Island" aria-roledescription="carousel">
+          <div class="places-stack" aria-live="off">
+            <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
+              <img class="castle-image" src="assets/images/saltyrechalets1.jpg" alt="Chalets at Saltyre">
+              <figcaption class="places-caption">les chalets de mes grands-mères</figcaption>
+            </figure>
+            <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
+              <img class="castle-image" src="assets/images/saltyresea1.jpg" alt="Sea around Saltyre">
+              <figcaption class="places-caption">Times to come</figcaption>
+            </figure>
+            <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true">
+              <img class="castle-image" src="assets/images/Saltyrestream1.jpg" alt="Calm stream at Saltyre">
+              <figcaption class="places-caption">Calm flowing streams</figcaption>
+            </figure>
+          </div>
+          <div class="places-controls" aria-label="Slideshow controls">
+            <button class="places-control" type="button" data-slide-previous aria-label="Previous place">Previous</button>
+            <button class="places-control" type="button" data-slide-toggle aria-pressed="false">Pause slideshow</button>
+            <button class="places-control" type="button" data-slide-next aria-label="Next place">Next</button>
+          </div>
+        </section>
       </section>
-      <section class="places-carousel pentracentum-carousel" aria-label="Pentracentum places" aria-roledescription="carousel">
-        <div class="places-stack" aria-live="off">
-          <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
-            <img class="castle-image" src="assets/images/pentracentum2.jpg" alt="Pentracentum, port of the hundreds">
-            <figcaption class="places-caption">Port of a hundred poets</figcaption>
-          </figure>
-          <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
-            <img class="castle-image" src="assets/images/pentracentumclock3.jpg" alt="Pentracentum clock">
-            <figcaption class="places-caption">Find peace in Pen</figcaption>
-          </figure>
-          <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true">
-            <img class="castle-image" src="assets/images/pubpentra.jpg" alt="The village pub in Saltyre">
-            <figcaption class="places-caption">The village pub</figcaption>
-          </figure>
-        </div>
-        <div class="places-controls" aria-label="Slideshow controls">
-          <button class="places-control" type="button" data-slide-previous>Previous</button>
-          <button class="places-control" type="button" data-slide-toggle aria-pressed="false">Pause slideshow</button>
-          <button class="places-control" type="button" data-slide-next>Next</button>
-        </div>
+
+      <section id="pentracentum" aria-labelledby="pentracentum-title">
+        <h2 id="pentracentum-title">Pentracentum, settlement and port</h2>
+        <section class="church-bell" aria-labelledby="church-bell-title">
+          <h3 id="church-bell-title">Church bell</h3>
+          <div class="church-bell-caption">
+            <p class="church-bell-description">Listen to the village bell toll.</p>
+            <img class="church-bell-image" src="assets/images/saltyrechurch.jpg" alt="Church in Saltyre">
+          </div>
+          <button class="church-bell-button" id="church-bell-play" type="button">Play church bell</button>
+        </section>
+        <section class="places-carousel pentracentum-carousel" aria-label="Pentracentum places" aria-roledescription="carousel">
+          <div class="places-stack" aria-live="off">
+            <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
+              <img class="castle-image" src="assets/images/pentracentum2.jpg" alt="Pentracentum, port of the hundreds">
+              <figcaption class="places-caption">Port of a hundred poets</figcaption>
+            </figure>
+            <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
+              <img class="castle-image" src="assets/images/pentracentumclock3.jpg" alt="Pentracentum clock">
+              <figcaption class="places-caption">Find peace in Pen</figcaption>
+            </figure>
+            <figure class="places-slide" role="group" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true">
+              <img class="castle-image" src="assets/images/pubpentra.jpg" alt="The village pub in Saltyre">
+              <figcaption class="places-caption">The village pub</figcaption>
+            </figure>
+          </div>
+          <div class="places-controls" aria-label="Slideshow controls">
+            <button class="places-control" type="button" data-slide-previous aria-label="Previous Pentracentum place">Previous</button>
+            <button class="places-control" type="button" data-slide-toggle aria-pressed="false">Pause slideshow</button>
+            <button class="places-control" type="button" data-slide-next aria-label="Next Pentracentum place">Next</button>
+          </div>
+        </section>
       </section>
-      <h2 class="farm-forest-title">Fish, farm and forest</h2>
-      <p class="farm-forest-description">
-        Saltyre Island is rich in village life and has a thriving, old-fashioned rural tradition. Small farms and forest plantations shape the landscape, while local men often trade ploughs and axes for boats and fishing nets. They are also skilled stonemasons, building sturdy walls to keep their livestock safe.
-      </p>
-      <img class="farmdog-image" src="assets/images/farmdog.jpg" alt="Farm dog on Saltyre Island">
+
+      <section id="fish-farm-forest" aria-labelledby="fish-farm-forest-title">
+        <h2 class="farm-forest-title" id="fish-farm-forest-title">Fish, farm and forest</h2>
+        <p class="farm-forest-description">
+          Saltyre Island is rich in village life and has a thriving, old-fashioned rural tradition. Small farms and forest plantations shape the landscape, while local men often trade ploughs and axes for nets and fishing gear. The sea, fields, and woodland are all part of life here.
+        </p>
+        <img class="farmdog-image" src="assets/images/farmdog.jpg" alt="Farm dog on Saltyre Island">
+      </section>
+
       <div class="enter-link">
         <a class="enter-button" href="addresspage.html">SALTYRE MAP</a>
       </div>
+
       <section class="flandoosh-advert" aria-labelledby="flandoosh-title">
         <h3 class="flandoosh-title" id="flandoosh-title">Advertisement</h3>
         <img class="flandoosh-image" src="assets/images/flandoosh1.jpg" alt="Flandoosh at Saltyre">
         <p class="flandoosh-caption">Flandoosh Bank</p>
       </section>
-      <h2>Any questions? Email tomsaltyre7@yahoo.com</h2>
+
+      <h2>Any questions? <a class="email-inline" href="mailto:tomsaltyre7@yahoo.com">Email tomsaltyre7@yahoo.com</a></h2>
 
       <section class="kraizen-promo" aria-labelledby="kraizen-promo-title">
         <h2 class="kraizen-promo-title" id="kraizen-promo-title">COMING SOON JANUARY 2027:</h2>
         <img class="kraizen-promo-image" src="assets/images/kraizen-009.gif" alt="Kraizen-Dome logo">
         <p class="kraizen-promo-caption">Unmercieys forces clash in the arena at Kraizen-dome! Online 1st January.</p>
       </section>
-    </header>
 
-    <main>
       <div class="enter-link">
         <a class="enter-button" href="index.html">BACK TO THE BEACH</a>
       </div>
     </main>
+
     <script src="script.js"></script>
   </body>
 </html>

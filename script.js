@@ -23,16 +23,23 @@ document.addEventListener("DOMContentLoaded", () => {
         slide.classList.toggle("is-back", position > 1);
         slide.setAttribute("aria-hidden", String(position !== 0));
       });
+
+      carousel.setAttribute("aria-label", `${carousel.getAttribute("aria-label")} — slide ${currentSlide + 1} of ${slides.length}`);
+    }
+
+    function stopAutoplay() {
+      window.clearInterval(autoplayTimer);
+      autoplayTimer = undefined;
     }
 
     function startAutoplay() {
-      window.clearInterval(autoplayTimer);
+      stopAutoplay();
       if (isPaused || document.hidden) return;
 
       autoplayTimer = window.setInterval(() => {
         currentSlide = (currentSlide + 1) % slides.length;
         updateSlide();
-      }, 4000);
+      }, 6000);
     }
 
     function updateToggleButton() {
@@ -40,22 +47,33 @@ document.addEventListener("DOMContentLoaded", () => {
       toggleButton.setAttribute("aria-pressed", String(isPaused));
     }
 
+    function pauseAndRestart() {
+      startAutoplay();
+    }
+
     previousButton.addEventListener("click", () => {
       currentSlide = (currentSlide - 1 + slides.length) % slides.length;
       updateSlide();
-      startAutoplay();
+      pauseAndRestart();
     });
 
     nextButton.addEventListener("click", () => {
       currentSlide = (currentSlide + 1) % slides.length;
       updateSlide();
-      startAutoplay();
+      pauseAndRestart();
     });
 
     toggleButton.addEventListener("click", () => {
       isPaused = !isPaused;
       updateToggleButton();
       startAutoplay();
+    });
+
+    carousel.addEventListener("mouseenter", stopAutoplay);
+    carousel.addEventListener("mouseleave", startAutoplay);
+    carousel.addEventListener("focusin", stopAutoplay);
+    carousel.addEventListener("focusout", (event) => {
+      if (!carousel.contains(event.relatedTarget)) startAutoplay();
     });
 
     document.addEventListener("visibilitychange", startAutoplay);
@@ -66,39 +84,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".places-carousel").forEach(setupCarousel);
 
-  const mapOpenButton = document.querySelector("#map-open");
-  const mapDialog = document.querySelector("#map-dialog");
-  const mapCloseButton = document.querySelector(".map-dialog-close");
-
-  if (mapOpenButton && mapDialog && mapCloseButton) {
-    mapOpenButton.addEventListener("click", () => {
-      mapDialog.showModal();
-      mapCloseButton.focus();
-    });
-
-    mapCloseButton.addEventListener("click", () => {
-      mapDialog.close();
-    });
-
-    mapDialog.addEventListener("click", (event) => {
-      if (event.target === mapDialog) mapDialog.close();
-    });
-  }
-
   const landingHouseButton = document.querySelector("#landing-house-play");
   if (landingHouseButton) {
     let stormAudioContext;
 
     function createNoiseBuffer(audioContext, duration) {
-      const buffer = audioContext.createBuffer(
-        1,
-        Math.ceil(audioContext.sampleRate * duration),
-        audioContext.sampleRate,
-      );
+      const buffer = audioContext.createBuffer(1, Math.ceil(audioContext.sampleRate * duration), audioContext.sampleRate);
       const samples = buffer.getChannelData(0);
-      for (let index = 0; index < samples.length; index += 1) {
-        samples[index] = Math.random() * 2 - 1;
-      }
+      for (let index = 0; index < samples.length; index += 1) samples[index] = Math.random() * 2 - 1;
       return buffer;
     }
 
@@ -137,7 +130,6 @@ document.addEventListener("DOMContentLoaded", () => {
     landingHouseButton.addEventListener("click", async () => {
       landingHouseButton.disabled = true;
       landingHouseButton.textContent = "The storm is rolling…";
-
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) throw new Error("Web Audio is not supported in this browser.");
@@ -146,7 +138,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const startTime = stormAudioContext.currentTime + 0.08;
         const noiseBuffer = createNoiseBuffer(stormAudioContext, 9.5);
-
         const surf = stormAudioContext.createBufferSource();
         const surfFilter = stormAudioContext.createBiquadFilter();
         const surfEnvelope = stormAudioContext.createGain();
@@ -196,15 +187,13 @@ document.addEventListener("DOMContentLoaded", () => {
       { ratio: 3.01, volume: 0.1, decay: 1.5 },
       { ratio: 4.15, volume: 0.055, decay: 0.9 },
     ];
-    const fundamental = 440;
 
     partials.forEach(({ ratio, volume, decay }) => {
       const oscillator = audioContext.createOscillator();
       const envelope = audioContext.createGain();
       const peak = volume * 0.22;
-
       oscillator.type = "sine";
-      oscillator.frequency.value = fundamental * ratio;
+      oscillator.frequency.value = 440 * ratio;
       envelope.gain.setValueAtTime(0.0001, startTime);
       envelope.gain.exponentialRampToValueAtTime(peak, startTime + 0.012);
       envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + decay);
@@ -226,9 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await audioContext.resume();
 
       const firstStrike = audioContext.currentTime + 0.08;
-      for (let toll = 0; toll < 5; toll += 1) {
-        ringBell(firstStrike + toll * 1.8);
-      }
+      for (let toll = 0; toll < 5; toll += 1) ringBell(firstStrike + toll * 1.8);
     } catch (error) {
       console.error("Could not play the church bell:", error);
       bellButton.textContent = "Audio unavailable";
