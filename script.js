@@ -23,8 +23,6 @@ document.addEventListener("DOMContentLoaded", () => {
         slide.classList.toggle("is-back", position > 1);
         slide.setAttribute("aria-hidden", String(position !== 0));
       });
-
-      carousel.setAttribute("aria-label", `${carousel.getAttribute("aria-label")} — slide ${currentSlide + 1} of ${slides.length}`);
     }
 
     function stopAutoplay() {
