@@ -636,31 +636,28 @@ a.email {
   }
 }
 
-/* Shared blue and purple button treatment for the first page's new button design. */
-body.saltyre-page {
-  --saltyre-button-fill: linear-gradient(110deg, #244caa, #7654d6);
-  --saltyre-button-border: #243e91;
-  --saltyre-button-shadow: 0 3px 10px rgb(70 55 150 / 35%);
+/* Shared button foundation. Variables are global so every page can use the theme. */
+:root {
+  --saltyre-button-fill: #dceeff;
+  --saltyre-button-border: #3157a4;
+  --saltyre-button-text: #244caa;
+  --saltyre-button-selected: #3157a4;
 }
 
 .site-navigation a,
 .island-contents a,
 .places-control,
 .church-bell-button,
-.enter-button {
+.enter-button,
+.story-email-primary,
+.story-email-secondary {
   border: 2px solid var(--saltyre-button-border);
   border-radius: 0.5rem;
   background: var(--saltyre-button-fill);
-  box-shadow: var(--saltyre-button-shadow);
-  color: #fff;
+  color: var(--saltyre-button-text);
   font-weight: 800;
   text-decoration: none;
-  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
-}
-
-.site-navigation a[aria-current="page"] {
-  background: linear-gradient(110deg, #5134a8, #8b43bc);
-  color: #fff;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
 .site-navigation a:hover,
@@ -672,19 +669,41 @@ body.saltyre-page {
 .church-bell-button:hover,
 .church-bell-button:focus-visible,
 .enter-button:hover,
-.enter-button:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 14px rgb(36 49 121 / 38%);
-  color: #fff;
-  filter: brightness(1.12);
+.enter-button:focus-visible,
+.story-email-primary:hover,
+.story-email-primary:focus-visible,
+.story-email-secondary:hover,
+.story-email-secondary:focus-visible {
+  background: #c6e2ff;
+  color: #244caa;
+  box-shadow: 0 3px 8px rgb(49 87 164 / 25%);
   text-decoration: underline;
+}
+
+.site-navigation a[aria-current="page"],
+.island-contents a[aria-current="page"],
+.places-control[aria-pressed="true"],
+.story-email-primary:active,
+.story-email-secondary:active,
+.site-navigation a:active,
+.island-contents a:active,
+.places-control:active,
+.church-bell-button:active,
+.enter-button:active {
+  background: var(--saltyre-button-selected);
+  color: #fff;
+}
+
+.places-control,
+.church-bell-button {
+  font: inherit;
+  cursor: pointer;
 }
 
 .places-control:disabled,
 .church-bell-button:disabled {
   cursor: wait;
-  filter: grayscale(0.25);
-  opacity: 0.75;
+  opacity: 0.72;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -692,7 +711,9 @@ body.saltyre-page {
   .island-contents a,
   .places-control,
   .church-bell-button,
-  .enter-button {
+  .enter-button,
+  .story-email-primary,
+  .story-email-secondary {
     transition: none;
   }
 }
