@@ -137,6 +137,10 @@
   overflow-wrap: anywhere;
 }
 
+.welcome-bottom-navigation {
+  margin-top: 2rem;
+}
+
 @media (max-width: 600px) {
   .story-invitation {
     grid-template-columns: 1fr;
