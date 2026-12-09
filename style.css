@@ -635,3 +635,64 @@ a.email {
     flex: 1 1 8rem;
   }
 }
+
+/* Shared blue and purple button treatment for the first page's new button design. */
+body.saltyre-page {
+  --saltyre-button-fill: linear-gradient(110deg, #244caa, #7654d6);
+  --saltyre-button-border: #243e91;
+  --saltyre-button-shadow: 0 3px 10px rgb(70 55 150 / 35%);
+}
+
+.site-navigation a,
+.island-contents a,
+.places-control,
+.church-bell-button,
+.enter-button {
+  border: 2px solid var(--saltyre-button-border);
+  border-radius: 0.5rem;
+  background: var(--saltyre-button-fill);
+  box-shadow: var(--saltyre-button-shadow);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.site-navigation a[aria-current="page"] {
+  background: linear-gradient(110deg, #5134a8, #8b43bc);
+  color: #fff;
+}
+
+.site-navigation a:hover,
+.site-navigation a:focus-visible,
+.island-contents a:hover,
+.island-contents a:focus-visible,
+.places-control:hover,
+.places-control:focus-visible,
+.church-bell-button:hover,
+.church-bell-button:focus-visible,
+.enter-button:hover,
+.enter-button:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgb(36 49 121 / 38%);
+  color: #fff;
+  filter: brightness(1.12);
+  text-decoration: underline;
+}
+
+.places-control:disabled,
+.church-bell-button:disabled {
+  cursor: wait;
+  filter: grayscale(0.25);
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-navigation a,
+  .island-contents a,
+  .places-control,
+  .church-bell-button,
+  .enter-button {
+    transition: none;
+  }
+}
