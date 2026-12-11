@@ -334,45 +334,6 @@ h2 {
   background-color: lightblue;
 }
 
-.kraizen-promo {
-  width: 100%;
-  margin: 1rem auto;
-  text-align: center;
-}
-
-.kraizen-promo-title {
-  width: fit-content;
-  max-width: 90%;
-  margin: 0 auto 0.5rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #000;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.kraizen-promo-image {
-  display: block;
-  width: 16rem;
-  max-width: 90%;
-  height: auto;
-  margin: 0 auto;
-  padding: 0;
-  border: 3px solid #a77c32;
-}
-
-.kraizen-promo-caption {
-  width: fit-content;
-  max-width: 90%;
-  margin: 0.5rem auto 0;
-  padding: 0.25rem;
-  background: transparent;
-  color: #000;
-  text-align: center;
-}
-
 .church-bell {
   width: 100%;
   margin: 1rem auto;
@@ -615,11 +576,6 @@ a.email {
   .castle-image {
     border-width: 6px;
     padding: 0.25rem;
-  }
-
-  .kraizen-promo-image {
-    border-width: 3px;
-    padding: 0;
   }
 
   .church-bell-image,
