@@ -1,0 +1,174 @@
+/* Saltyre island feedback invitation. */
+.island-feedback {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.72fr) minmax(0, 1.7fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2.5rem);
+  width: min(100%, 58rem);
+  margin: 1.5rem auto 2rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  overflow: hidden;
+  border: 3px solid #78aeb0;
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(120 174 176 / 24%), transparent 45%),
+    linear-gradient(135deg, #f7edda, #e1efeb);
+  box-shadow: 0 12px 30px rgb(23 44 60 / 20%), inset 0 0 0 5px rgb(255 255 255 / 55%);
+  color: #172c3c;
+}
+
+.island-feedback-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border-radius: 0.85rem;
+  background: #244d60;
+  box-shadow: 0 7px 16px rgb(23 44 60 / 22%);
+}
+
+.island-feedback-art svg {
+  display: block;
+  width: min(100%, 13rem);
+  height: auto;
+}
+
+.island-feedback-stamp {
+  color: #f7edda;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+.island-feedback-copy {
+  min-width: 0;
+}
+
+.island-feedback-kicker {
+  display: inline-block;
+  margin: 0 0 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #d15b45;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.island-feedback h2 {
+  margin: 0.15rem 0 0.65rem;
+  padding: 0;
+  background: transparent;
+  color: #172c3c;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 4vw, 2.65rem);
+  line-height: 1.1;
+  text-align: left;
+}
+
+.island-feedback-description {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: #354954;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.island-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
+}
+
+.island-feedback-primary,
+.island-feedback-secondary {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1rem;
+  border: 2px solid #172c3c;
+  border-radius: 0.5rem;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.island-feedback-primary {
+  background: #d15b45;
+  color: #fff;
+  box-shadow: 0 4px 0 #8e382b;
+}
+
+.island-feedback-secondary {
+  background: #fffaf0;
+  color: #172c3c;
+}
+
+.island-feedback-primary:hover,
+.island-feedback-primary:focus-visible,
+.island-feedback-secondary:hover,
+.island-feedback-secondary:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgb(23 44 60 / 20%);
+  text-decoration: underline;
+}
+
+.island-feedback-email {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  background: transparent;
+  color: #52636a;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.island-feedback-email a {
+  color: #172c3c;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .island-feedback {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .island-feedback-art {
+    width: min(100%, 15rem);
+    justify-self: center;
+  }
+
+  .island-feedback h2,
+  .island-feedback-description,
+  .island-feedback-email {
+    text-align: center;
+  }
+
+  .island-feedback-kicker {
+    display: block;
+    width: fit-content;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .island-feedback-actions {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-feedback-primary,
+  .island-feedback-secondary {
+    transition: none;
+  }
+}
