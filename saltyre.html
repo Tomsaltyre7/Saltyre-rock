@@ -121,18 +121,54 @@
 
       <section class="island-feedback" aria-labelledby="island-feedback-title">
         <div class="island-feedback-art" aria-hidden="true">
-          <svg viewBox="0 0 240 190" xmlns="http://www.w3.org/2000/svg">
-            <rect x="12" y="12" width="216" height="166" rx="18" fill="#f7edda" stroke="#172c3c" stroke-width="5"/>
-            <circle cx="178" cy="52" r="20" fill="#d5a35b"/>
-            <path d="M30 116c23-4 35-30 58-35 22-5 36 11 55 6 13-3 22-17 37-19l26 66H30z" fill="#567c69" stroke="#244d60" stroke-linejoin="round" stroke-width="4"/>
-            <path d="M30 134c30-13 48 11 75 0s43 11 69 0 34 8 36 7v21H30z" fill="#78aeb0"/>
-            <path d="M30 143c19-8 30 8 49 0s30 8 49 0 30 8 49 0 24 6 33 2" fill="none" stroke="#f7edda" stroke-linecap="round" stroke-width="4"/>
-            <path d="M44 76l8-10 8 10m91-5 6-8 7 8" fill="none" stroke="#244d60" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
-            <circle cx="53" cy="43" r="3" fill="#d15b45"/>
-            <circle cx="67" cy="43" r="3" fill="#d15b45"/>
-            <path d="M53 43h14" stroke="#d15b45" stroke-width="2"/>
-            <path d="M191 96l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#d15b45" stroke="#f7edda" stroke-width="2"/>
-            <path d="M30 164h180" stroke="#172c3c" stroke-linecap="round" stroke-width="4"/>
+          <svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="twilight-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#29445f"/>
+                <stop offset="1" stop-color="#7194a0"/>
+              </linearGradient>
+              <linearGradient id="beacon-glow" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#ffe9a8" stop-opacity="0"/>
+                <stop offset="1" stop-color="#fff2bd" stop-opacity="0.82"/>
+              </linearGradient>
+              <clipPath id="coastline-clip">
+                <rect x="12" y="12" width="236" height="176" rx="17"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#coastline-clip)">
+              <rect x="12" y="12" width="236" height="176" fill="url(#twilight-sky)"/>
+              <circle cx="59" cy="50" r="18" fill="#f2d89a" opacity="0.9"/>
+              <circle cx="66" cy="44" r="18" fill="#344f67"/>
+              <g fill="#fff1c7" opacity="0.9">
+                <circle cx="108" cy="33" r="1.7"/><circle cx="139" cy="48" r="1.3"/>
+                <circle cx="34" cy="78" r="1.4"/><circle cx="222" cy="39" r="1.6"/>
+              </g>
+              <path d="M12 128c27-4 38-25 61-30 20-5 34 3 52-6 15-8 22-25 42-27 21-2 37 10 81 4v119H12z" fill="#385767"/>
+              <path d="M12 150c32-12 52-1 75-14 21-12 36-4 58-15 22-12 46-5 60-13 18-10 29-8 43-7v87H12z" fill="#1d4655"/>
+              <path d="M12 158c24-8 41 9 66 0s41 9 66 0 41 9 66 0 26 3 38 1v29H12z" fill="#477d84"/>
+              <path d="M19 169c17-7 29 7 46 0s29 7 46 0 29 7 46 0 29 7 46 0 24 5 37 1" fill="none" stroke="#b6d2c6" stroke-linecap="round" stroke-width="2" opacity="0.8"/>
+              <path d="M20 135c18-4 30-10 45-18 17 10 35 13 52 6 16-6 23-19 41-20 16 0 27 9 40 7 13-2 23-10 50-8v23c-17 1-27 7-41 13-17 7-31 0-48 5-18 5-29 15-49 14-30-2-45 10-66 15H20z" fill="#233d43"/>
+              <path d="M48 124c18-11 30-24 47-27l17 11-22 8 20 8-29 3 12 9-37 3z" fill="#516b53"/>
+              <path d="M139 119c12-12 22-24 38-27l18 11-19 6 15 8-28 4 11 8-35 5z" fill="#617658"/>
+              <g class="lighthouse-beam">
+                <path d="M203 69 37 34 37 103z" fill="url(#beacon-glow)" opacity="0.65"/>
+                <path d="M203 69 41 47M203 69 41 88" stroke="#fff0b5" stroke-width="1.5" opacity="0.45"/>
+              </g>
+              <path d="M178 79h42l-5 8h-32z" fill="#273b49"/>
+              <path d="M183 48h32v29h-32z" fill="#f0d9a8" stroke="#263b4a" stroke-width="3"/>
+              <path d="M187 52h24v20h-24z" fill="#e9b86f"/>
+              <path d="M191 53v18m8-18v18m8-18v18" stroke="#425563" stroke-width="2"/>
+              <path d="M180 48h38l-8-10h-22z" fill="#b94f43" stroke="#263b4a" stroke-linejoin="round" stroke-width="3"/>
+              <path d="M197 38V31h7v7" fill="#d5a35b" stroke="#263b4a" stroke-width="2"/>
+              <path d="M188 77 179 132h47l-10-55z" fill="#f4ead5" stroke="#263b4a" stroke-linejoin="round" stroke-width="3"/>
+              <path d="m186 91-4 23h39l-4-23z" fill="#c75b49"/>
+              <path d="m179 126-2 10h52l-3-10z" fill="#d9c9a7" stroke="#263b4a" stroke-width="2"/>
+              <path d="M195 119h9v12h-9z" fill="#415b60"/>
+              <path d="M174 139h62v8h-62z" fill="#263b4a"/>
+              <path d="M167 146c21-6 38-5 78 1v10c-22-3-49-2-76 6l-12-7z" fill="#324941"/>
+              <path d="M12 12h236v176H12z" fill="none" stroke="#f7edda" stroke-width="2" opacity="0.65"/>
+            </g>
+            <rect x="12" y="12" width="236" height="176" rx="17" fill="none" stroke="#f7edda" stroke-width="3"/>
           </svg>
           <span class="island-feedback-stamp">A NOTE FROM THE ISLAND</span>
         </div>

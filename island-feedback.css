@@ -34,6 +34,17 @@
   height: auto;
 }
 
+.lighthouse-beam {
+  transform-box: view-box;
+  transform-origin: 203px 69px;
+  animation: lighthouse-sweep 5s ease-in-out infinite alternate;
+}
+
+@keyframes lighthouse-sweep {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(9deg); }
+}
+
 .island-feedback-stamp {
   color: #f7edda;
   font-size: 0.68rem;
@@ -167,6 +178,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lighthouse-beam {
+    animation: none;
+  }
+
   .island-feedback-primary,
   .island-feedback-secondary {
     transition: none;
